@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kochbuch">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E0E0C">
+<title>Mein Kochbuch</title>
+<meta name="claude:search" content="Persönliches Kochbuch als Handy-App mit 20 Rezepten, großen Food-Fotos auf dunklem Hintergrund und einer Nährwert-Ampel für Fett, Zucker und Salz. Man hakt Lieblingsessen und unbeliebte Zutaten ab, die dann ausgeblendet werden, und tippt ein, was im Kühlschrank ist, um passende Rezepte zu finden. Rezept-App, Kühlschrank-Resteverwertung, Ernährungsampel.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE ruhig, nächtlich, appetitlich: Fotos tragen alles
+   IDEA ein Kochbuch auf dem Küchentisch bei Nacht, Fotos leuchten aus dem Dunkel
+   PICTURE randlose Food-Fotos mit Verlauf, Titel liegt im Bild
+   COLOUR Nachtschwarz #0E0E0C, Karten #1F1F1C, Safran #F2B33D als Akzent, Ampel nur für Nährwerte
+   TYPE Manrope 800 Titel, 400 Text; LAYOUT eine Spalte am Handy, Raster ab 640px, Navigation unten */
+:root{color-scheme:dark;--bg:#0E0E0C;--card:#1F1F1C;--card2:#2A2A26;--ink:#F2EFE9;--mut:#A39E94;--line:#33322E;--saf:#F2B33D;--g:#3DBE6E;--y:#F2B33D;--r:#EF5350}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.ob{padding-bottom:40px}body.ob nav{display:none}
+header{padding:calc(20px + env(safe-area-inset-top)) max(4vw,16px) 4px;max-width:1100px;margin:0 auto}
+header h1{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}header p{margin:4px 0 0;color:var(--mut);font-size:15px}
+main{max-width:1100px;margin:0 auto;padding:12px max(4vw,14px)}
+h2{font-size:24px;line-height:1.15;margin:22px 0 10px;font-weight:800}h3{font-size:18px;margin:22px 0 8px;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+input{flex:1 1 200px;font:inherit;font-size:16px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);min-height:50px}
+input::placeholder{color:var(--mut)}
+input:focus-visible,button:focus-visible,a:focus-visible,.card:focus-visible,.frow:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--saf);color:#1a1405;border:0;border-radius:16px;padding:12px 20px;min-height:50px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.big{width:100%;margin:22px 0 8px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px;font-weight:500}
+.chip.on{background:var(--saf);border-color:var(--saf);color:#1a1405;font-weight:700}.chip.ghost{border-style:dashed;color:var(--mut)}
+.hint,.note{color:var(--mut);font-size:14px;margin:8px 0}.note a,.hint a{color:var(--saf);font-weight:500}
+.empty{color:var(--mut);padding:30px 0;text-align:center}
+.cats{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;margin:0 0 6px;scrollbar-width:none}.cats .chip{flex:none;scroll-snap-align:start}
+.newb{display:block;width:100%;text-align:left;border:0;background:var(--saf);color:#1a1405;border-radius:16px;padding:12px 16px;margin:0 0 12px;font-weight:700;min-height:48px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border-radius:24px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.985)}
+.pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--card2)}.pic svg{display:block;width:100%;height:100%}
+.pic img,.mini img,.th img{display:block;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,8,.92) 0%,rgba(10,10,8,.55) 32%,rgba(10,10,8,0) 60%);pointer-events:none}
+.ov{position:absolute;left:0;right:0;bottom:0;padding:16px 18px}
+.ov h3{margin:6px 0 2px;font-size:23px;line-height:1.12;font-weight:800;color:#fff;text-wrap:balance}
+.ov .meta{margin:0;color:#ddd6ca}
+.badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;color:#0e1a10;background:var(--g)}
+.badge.y{background:var(--y);color:#1a1405}.badge.r{background:var(--r);color:#fff}.badge.inl{margin-top:4px}.badge.da{background:var(--saf);color:#1a1405;font-size:14px}
+.heart{position:absolute;right:12px;top:12px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(14,14,12,.6);backdrop-filter:blur(6px);display:grid;place-items:center}
+.heart svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2}.heart.on svg{fill:var(--saf);stroke:var(--saf)}
+.cb{padding:12px 18px 16px}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.lights{display:flex;flex-wrap:wrap;gap:6px 14px}
+.l{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;color:var(--mut)}.l i{width:10px;height:10px;border-radius:50%;background:var(--g)}
+.l.y i{background:var(--y)}.l.r i{background:var(--r)}
+.match{margin:10px 0 0;font-size:14px;padding:8px 12px;border-radius:12px;background:var(--card2)}
+.frow{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:10px;margin:0 0 10px;cursor:pointer}
+.th{flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--card2)}.th svg{width:100%;height:100%;display:block}
+.frow h3{margin:0;font-size:17px;line-height:1.2}.frow p{margin:4px 0 0;font-size:14px;color:var(--mut)}.frow b{color:var(--saf)}
+.hello{background:var(--card);border-radius:24px;padding:4px 20px 12px;margin-top:6px}.hello h2{color:var(--saf)}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.pk{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;font-size:14px;font-weight:700}
+.pk>span:nth-child(2){padding:8px 10px 10px;line-height:1.25}.mini{display:block;aspect-ratio:5/3;background:var(--card2)}.mini svg{width:100%;height:100%;display:block}
+.pk b{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:rgba(14,14,12,.6);color:transparent;display:grid;place-items:center;border:2px solid #fff}
+.pk.on{border-color:var(--saf)}.pk.on b{background:var(--saf);border-color:var(--saf);color:#1a1405}
+.pk em{position:absolute;left:8px;top:8px;background:var(--saf);color:#1a1405;font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.rows{background:var(--card);border-radius:18px;padding:4px 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.seg{display:flex;gap:6px;flex:none}.seg button{border:1px solid var(--line);background:transparent;border-radius:12px;min-height:44px;padding:6px 12px;font-size:14px}
+.seg .on.l{background:var(--g);border-color:var(--g);color:#0e1a10;font-weight:700}.seg .on.d{background:var(--r);border-color:var(--r);color:#fff;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(20,20,18,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;background:none;padding:10px 2px 12px;min-height:60px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--saf);font-weight:700}
+#det{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;overscroll-behavior:contain}
+.sheet{max-width:820px;margin:0 auto;min-height:100%}
+.pic.big{aspect-ratio:auto;height:55vh;min-height:300px}.pic.big .ov{padding:20px max(5vw,18px) 22px}.pic.big .ov h2{margin:8px 0 4px;font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:800;color:#fff;text-wrap:balance}
+.x{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:0;background:rgba(14,14,12,.6);backdrop-filter:blur(6px);color:#fff;font-size:18px}
+.db{padding:6px max(5vw,18px) 40px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 16px}.kv div{background:var(--card);border-radius:14px;padding:10px 12px}.kv b{display:block;font-size:19px;font-weight:800}.kv span{font-size:12px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bar .t{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.bar .t i{display:block;height:100%;border-radius:99px}
+.bar .v{font-size:14px;white-space:nowrap;text-align:right}.bar .v small{display:block;color:var(--mut);font-size:12px}
+.lv{font-weight:700}.lv.g{color:var(--g)}.lv.y{color:var(--y)}.lv.r{color:var(--r)}
+.ing{padding-left:20px}.ing li{margin:4px 0}.ing .have::marker{color:var(--g)}.ing .have::after{content:" · da";color:var(--g);font-size:13px}.ing .dis{color:var(--r)}.ing .dis::after{content:" · magst du nicht";font-size:13px}
+.steps{padding-left:22px}.steps li{margin:0 0 10px}
+.port{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}.port span{color:var(--mut);font-size:14px;margin-right:4px}
+.acts{display:grid;gap:10px;margin:18px 0 0}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.days button{min-width:52px}
+.day{background:var(--card);border-radius:20px;padding:14px 16px;margin:0 0 12px}.day h3{margin:0;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.day h3 small{font-size:13px;font-weight:500;color:var(--mut)}
+.dsum{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.dsum span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card2);white-space:nowrap}.dsum span.g{color:var(--g)}.dsum span.y{color:var(--y)}.dsum span.r{color:var(--r)}
+.pr{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.pr .th{width:56px;height:56px;border-radius:12px}.pr p{margin:0;flex:1;font-weight:700;cursor:pointer}.pr button{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none}
+.shop{list-style:none;padding:0;margin:0;background:var(--card);border-radius:18px}.shop li{display:flex;align-items:center;gap:12px;padding:6px 14px;border-bottom:1px solid var(--line)}.shop li:last-child{border:0}
+.shop label{flex:1;display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.shop input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--saf)}.shop small{display:block;color:var(--mut);font-size:12px}.shop .done span{text-decoration:line-through;color:var(--mut)}
+.shop li>button{flex:none;width:40px;height:40px;border:0;background:none;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--saf);color:#1a1405;font-weight:700;padding:10px 18px;border-radius:999px;z-index:20;width:max-content;max-width:90vw;text-align:center}
+@media(max-width:420px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+#kbedit{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.kbw{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+.kbh{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.kbh b{font-size:17px;text-align:center}.kbh .btn{min-height:44px;padding:8px 16px}
+#kbedit label{display:block;margin:14px 0 0;font-weight:700;font-size:15px}#kbedit label small{font-weight:400;color:var(--mut)}
+#kbedit input,#kbedit textarea{display:block;width:100%;margin-top:6px}
+#kbedit textarea{font:inherit;font-size:16px;line-height:1.5;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);resize:vertical}
+.kb3{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px}.kb3 input{min-width:0}
+.kbn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kbn label{font-size:13px!important;font-weight:500!important}
+#kbedit details{margin:18px 0 0;background:var(--card);border-radius:16px;padding:12px 14px}#kbedit summary{font-weight:700;cursor:pointer;min-height:30px}
+.kbph{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:12px}
+.kbph .th{flex:none;width:110px;height:110px;border-radius:14px;overflow:hidden;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.kbph .th img{width:100%;height:100%;object-fit:cover}.kbpb{display:grid;gap:8px;flex:1}.kbpb .btn{min-height:44px;padding:8px 12px}
+.kbtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}.kbtag{color:var(--saf);font-size:14px;font-weight:700}
+.kbnote{background:var(--card);border-left:4px solid var(--saf);border-radius:14px;padding:4px 16px 8px;margin:18px 0}.kbnote h3{margin-top:10px}
+.kbbackup{margin-top:28px}.kbnewchip{flex:none;border-style:dashed!important;color:var(--saf)}
+.kbdanger{color:var(--r)!important;border-color:var(--r)!important}
+#kbask{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.kbbox{background:var(--card);border-radius:22px;padding:18px 20px;max-width:420px;width:100%}.kbbox p{margin:0 0 4px;font-size:17px}
+.kbcookbtn{width:100%;margin:16px 0 0;font-size:17px}
+#kbcook{position:fixed;inset:0;z-index:16;background:var(--bg);display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) max(4vw,16px) calc(14px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.ckbar{display:flex;align-items:center;gap:12px}.ckx{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.ckt{flex:1;display:flex;flex-direction:column;line-height:1.25}.ckt b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ckt span{color:var(--mut);font-size:14px}
+.ckprog{display:flex;gap:4px;margin:12px 0 6px}.ckprog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.ckprog i.d{background:var(--saf);opacity:.5}.ckprog i.c{background:var(--saf)}
+#cktimers{display:grid;gap:8px}.cktimer{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:8px 10px 8px 16px}
+.cktimer span{flex:1;color:var(--mut);font-size:14px}.cktimer b{font-size:26px;font-variant-numeric:tabular-nums;font-weight:800}.cktimer .chip{min-height:40px;padding:6px 12px}
+.cktimer.ring{background:var(--saf);color:#1a1405;animation:ckp 1s infinite}.cktimer.ring span{color:#1a1405}.cktimer.ring .btn{background:#1a1405;color:var(--saf);min-height:44px}
+@keyframes ckp{50%{opacity:.75}}
+.ckstep{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding:10px 0}
+.ckstep p{font-size:clamp(25px,7vw,38px);line-height:1.35;font-weight:600;margin:0 0 20px}.cktime{color:var(--saf);font-weight:800}
+.ckstep.inR{animation:ckr .25s ease-out}.ckstep.inL{animation:ckl .25s ease-out}@keyframes ckr{from{transform:translateX(30px);opacity:0}}@keyframes ckl{from{transform:translateX(-30px);opacity:0}}
+.cktm{display:grid;gap:10px}.cktm .btn{font-size:18px;min-height:58px}.ckown{align-self:flex-start;margin-top:12px}
+.ckings{flex:1;overflow-y:auto}.ckings ul{font-size:21px;line-height:1.5;padding-left:22px}.ckings li{margin:6px 0}
+.cknav{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;padding-top:10px}.cknav .btn{min-height:64px;font-size:19px}.cknav .btn:disabled{opacity:.35}
+.ckpre{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+</style></head><body>
+<header><h1>Mein Kochbuch</h1><p>Lieblingsessen, Ampel und Kühlschrank-Check</p></header>
+<main id="view"><p class="empty">Lädt …</p></main>
+<nav aria-label="Bereiche">
+<button data-tab="alle"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7"/></svg>Rezepte</button>
+<button data-tab="kuehl"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 6v2M9 13v3"/></svg>Kühlschrank</button>
+<button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Wochenplan</button>
+<button data-tab="shop"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Einkauf</button>
+<button data-tab="prefs"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Vorlieben</button>
+</nav>
+<div id="det" hidden></div>
+<script>
+const R=[
+{id:'bolo',t:'Spaghetti Bolognese',min:45,p:4,k:'Pasta',n:[420,620,34,72,10,20,7,1.5,6],
+ i:[['nudeln','400 g Spaghetti'],['hackfleisch','400 g Rinderhack'],['zwiebel','1 Zwiebel'],['karotte','1 Karotte'],['knoblauch','2 Zehen Knoblauch'],['dosentomaten','500 g passierte Tomaten'],['tomatenmark','2 EL Tomatenmark'],['parmesan','40 g Parmesan'],['öl','2 EL Olivenöl'],['salz','Salz, Pfeffer, Oregano']],
+ s:['Zwiebel, Karotte und Knoblauch fein würfeln.','Hack im Öl krümelig braten, Gemüse 5 Minuten mitbraten.','Tomatenmark kurz anrösten, passierte Tomaten dazu, 25 Minuten leise köcheln, würzen.','Spaghetti nach Packung kochen, mit Soße und Parmesan servieren.'],
+ pic:['plate','#f4d27a','#e9a93c',[['#c0392b','blob',9,30],['#8e2a1e','dot',26,6],['#f7f1e3','dot',22,3],['#3f8f3a','leaf',4,9]]]},
+{id:'curry',t:'Hähnchen-Curry mit Reis',min:35,p:4,k:'Asiatisch',n:[450,590,38,68,9,16,8,1.3,4],
+ i:[['hähnchen','500 g Hähnchenbrust'],['reis','250 g Basmatireis'],['kokosmilch','400 ml Kokosmilch'],['paprika','1 rote Paprika'],['zwiebel','1 Zwiebel'],['currypaste','2 EL Currypaste'],['knoblauch','1 Zehe Knoblauch'],['öl','1 EL Öl'],['salz','Salz, Limette']],
+ s:['Reis nach Packung garen.','Hähnchen in Würfel schneiden und im Öl anbraten.','Zwiebel, Knoblauch, Paprika und Currypaste 3 Minuten mitbraten.','Kokosmilch angießen, 10 Minuten köcheln, abschmecken und mit Reis servieren.'],
+ pic:['bowl','#f6f1e4','#f2b134',[['#fbf8ef','rice',60,4],['#e8892b','blob',7,22],['#d63a2a','strip',6,5],['#3f8f3a','leaf',5,8]]]},
+{id:'omelett',t:'Gemüse-Omelett',min:15,p:2,k:'Schnell',n:[250,320,22,6,4,23,7,1.2,2],
+ i:[['ei','5 Eier'],['paprika','½ Paprika'],['spinat','1 Handvoll Spinat'],['champignons','4 Champignons'],['käse','40 g geriebener Käse'],['milch','3 EL Milch'],['butter','1 EL Butter'],['salz','Salz, Pfeffer']],
+ s:['Eier mit Milch, Salz und Pfeffer verquirlen.','Gemüse klein schneiden und in Butter 3 Minuten braten.','Eier darübergießen, bei mittlerer Hitze stocken lassen.','Käse darüber, zusammenklappen und servieren.'],
+ pic:['pan','#ffd34d','#f7c531',[['#e8a91d','blob',5,26],['#d63a2a','dot',8,7],['#3f8f3a','leaf',7,9],['#c9b49a','dot',6,8]]]},
+{id:'linsen',t:'Linsensuppe',min:40,p:4,k:'Suppe',n:[400,330,19,45,7,7,1,1.4,12],
+ i:[['linsen','250 g Tellerlinsen'],['karotte','2 Karotten'],['kartoffeln','2 Kartoffeln'],['zwiebel','1 Zwiebel'],['sellerie','1 Stück Sellerie'],['brühe','1,2 l Gemüsebrühe'],['öl','1 EL Öl'],['salz','Salz, Pfeffer, Essig']],
+ s:['Gemüse und Kartoffeln würfeln, Zwiebel in Öl anschwitzen.','Linsen und Gemüse dazu, mit Brühe aufgießen.','30 Minuten köcheln, bis die Linsen weich sind.','Mit Salz, Pfeffer und einem Schuss Essig abschmecken.'],
+ pic:['bowl','#f6f1e4','#9b6a35',[['#7d5128','dot',40,5],['#ec8a2f','dot',14,7],['#e8cf9a','dot',10,8],['#3f8f3a','leaf',4,8]]]},
+{id:'lachs',t:'Lachs mit Ofenkartoffeln und Brokkoli',min:40,p:2,k:'Fisch',n:[450,560,35,42,4,26,5,0.8,7],
+ i:[['lachs','2 Lachsfilets'],['kartoffeln','500 g Kartoffeln'],['brokkoli','1 kleiner Brokkoli'],['zitrone','½ Zitrone'],['knoblauch','1 Zehe Knoblauch'],['öl','2 EL Olivenöl'],['salz','Salz, Pfeffer, Rosmarin']],
+ s:['Ofen auf 200 °C vorheizen. Kartoffeln vierteln, mit Öl, Salz und Rosmarin 20 Minuten backen.','Lachs und Brokkoli dazulegen, würzen, Knoblauch darüber.','Weitere 12–15 Minuten backen.','Mit Zitrone beträufeln und servieren.'],
+ pic:['plate','#f4f0e8','#f3f0e6',[['#f28c5b','slab',1,60],['#e9c46a','dot',8,13],['#2f7a2f','tree',6,12],['#f5e663','slice',1,14]]]},
+{id:'chili',t:'Chili con Carne',min:50,p:4,k:'Deftig',n:[400,480,32,40,9,19,7,1.6,11],
+ i:[['hackfleisch','400 g Rinderhack'],['kidneybohnen','1 Dose Kidneybohnen'],['mais','1 kleine Dose Mais'],['dosentomaten','1 Dose stückige Tomaten'],['paprika','1 Paprika'],['zwiebel','1 Zwiebel'],['knoblauch','2 Zehen Knoblauch'],['öl','1 EL Öl'],['salz','Salz, Chili, Kreuzkümmel']],
+ s:['Zwiebel, Knoblauch und Paprika würfeln.','Hack scharf anbraten, Gemüse und Gewürze dazu.','Tomaten, Bohnen und Mais dazugeben.','30 Minuten köcheln, abschmecken.'],
+ pic:['bowl','#f6f1e4','#a8341f',[['#6e1d13','dot',22,8],['#f4cf3a','dot',14,5],['#4a8f2f','leaf',3,9],['#f7f1e3','blob',1,14]]]},
+{id:'griech',t:'Griechischer Salat',min:15,p:2,k:'Salat',n:[300,310,9,12,8,26,9,1.9,4],
+ i:[['tomate','3 Tomaten'],['gurke','1 Gurke'],['paprika','1 grüne Paprika'],['zwiebel','1 rote Zwiebel'],['feta','150 g Feta'],['oliven','1 Handvoll Oliven'],['öl','3 EL Olivenöl'],['salz','Salz, Oregano, Essig']],
+ s:['Tomaten, Gurke und Paprika grob schneiden, Zwiebel in Ringe.','Alles mit Öl, Essig, Salz und Oregano mischen.','Feta als Stück darauflegen, Oliven verteilen.'],
+ pic:['bowl','#f6f1e4','#7fb04a',[['#d8342a','blob',8,15],['#b8d98a','slice',7,10],['#fbfbf5','cube',5,15],['#2b2230','dot',7,6],['#8e4fa0','ring',4,9]]]},
+{id:'pfannk',t:'Pfannkuchen',min:25,p:3,k:'Süß',n:[200,410,13,56,18,14,5,0.5,2],
+ i:[['mehl','200 g Mehl'],['milch','350 ml Milch'],['ei','3 Eier'],['butter','2 EL Butter'],['zucker','1 EL Zucker, Prise Salz'],['beeren','Beeren oder Apfelmus']],
+ s:['Mehl, Milch, Eier, Zucker und Salz glatt rühren, 10 Minuten quellen lassen.','Butter in der Pfanne erhitzen, dünn Teig eingießen.','Von beiden Seiten goldbraun backen.','Mit Beeren servieren.'],
+ pic:['plate','#f3e9d8','#efc479',[['#e0a24c','stack',1,70],['#b5193b','dot',9,8],['#3c3a8f','dot',6,7]]]},
+{id:'shak',t:'Shakshuka',min:25,p:2,k:'Vegetarisch',n:[350,290,16,18,12,17,5,1.3,5],
+ i:[['ei','4 Eier'],['dosentomaten','1 Dose stückige Tomaten'],['paprika','1 rote Paprika'],['zwiebel','1 Zwiebel'],['knoblauch','2 Zehen Knoblauch'],['feta','50 g Feta'],['öl','1 EL Olivenöl'],['salz','Salz, Kreuzkümmel, Paprikapulver'],['brot','Brot zum Tunken']],
+ s:['Zwiebel, Knoblauch und Paprika in Öl weich braten.','Tomaten und Gewürze dazu, 10 Minuten köcheln.','Mulden machen, Eier hineinschlagen, zugedeckt 6–8 Minuten stocken lassen.','Feta darüberbröseln, mit Brot servieren.'],
+ pic:['pan','#c93a24','#d2442b',[['#fbfbf5','egg',4,22],['#3f8f3a','leaf',6,8],['#fbfbf5','dot',8,5]]]},
+{id:'kartsup',t:'Kartoffelsuppe',min:35,p:4,k:'Suppe',n:[400,300,8,42,6,11,5,1.5,6],
+ i:[['kartoffeln','800 g Kartoffeln'],['karotte','2 Karotten'],['lauch','1 Stange Lauch'],['zwiebel','1 Zwiebel'],['brühe','1 l Gemüsebrühe'],['sahne','100 ml Sahne'],['butter','1 EL Butter'],['salz','Salz, Pfeffer, Majoran']],
+ s:['Gemüse und Kartoffeln würfeln, Zwiebel in Butter anschwitzen.','Alles mit Brühe 20 Minuten köcheln.','Die Hälfte pürieren, Sahne dazu.','Mit Majoran, Salz und Pfeffer abschmecken.'],
+ pic:['bowl','#f6f1e4','#ecd28d',[['#f0a03c','dot',9,7],['#7fb04a','ring',6,7],['#3f8f3a','leaf',5,6]]]},
+{id:'pfanne',t:'Hähnchen-Gemüse-Pfanne',min:25,p:2,k:'Schnell',n:[400,420,36,30,10,16,3,1.4,6],
+ i:[['hähnchen','300 g Hähnchenbrust'],['zucchini','1 Zucchini'],['paprika','1 Paprika'],['brokkoli','½ Brokkoli'],['sojasauce','3 EL Sojasauce'],['knoblauch','1 Zehe Knoblauch'],['öl','1 EL Öl'],['reis','Reis als Beilage (optional)']],
+ s:['Hähnchen in Streifen schneiden und scharf anbraten.','Gemüse dazu, 5–6 Minuten bissfest braten.','Mit Knoblauch und Sojasauce ablöschen.','Sofort servieren, gern mit Reis.'],
+ pic:['pan','#2d2a28','#3a332c',[['#e4b26b','strip',8,18],['#2f7a2f','tree',5,11],['#d63a2a','strip',6,6],['#cfe08b','slice',6,9]]]},
+{id:'pizza',t:'Pizza Margherita',min:90,p:2,k:'Pizza',n:[350,780,30,96,8,28,13,3.0,5],
+ i:[['mehl','300 g Mehl'],['hefe','½ Würfel Hefe'],['dosentomaten','200 g passierte Tomaten'],['mozzarella','2 Kugeln Mozzarella'],['basilikum','Basilikum'],['öl','2 EL Olivenöl'],['salz','Salz, Oregano']],
+ s:['Mehl, Hefe, 180 ml Wasser, Öl und Salz verkneten, 1 Stunde gehen lassen.','Dünn ausrollen, mit gewürzten Tomaten bestreichen.','Mozzarella verteilen, bei 250 °C 10–12 Minuten backen.','Mit Basilikum belegen.'],
+ pic:['board','#c88a4a','#e8b86a',[['#d23b26','pizza',1,0],['#fbf6e8','blob',7,14],['#2f7a2f','leaf',6,10]]]},
+{id:'schnitzel',t:'Schnitzel mit Kartoffelsalat',min:50,p:4,k:'Deftig',n:[400,780,38,50,5,46,10,2.0,4],
+ i:[['schnitzel','4 Schweineschnitzel'],['ei','2 Eier'],['mehl','Mehl'],['paniermehl','Paniermehl'],['kartoffeln','800 g Kartoffeln'],['zwiebel','1 Zwiebel'],['brühe','200 ml Brühe'],['zitrone','Zitrone'],['öl','Öl zum Ausbacken'],['salz','Salz, Pfeffer, Essig, Senf']],
+ s:['Kartoffeln kochen, pellen, in Scheiben schneiden. Mit warmer Brühe, Zwiebel, Essig und Senf marinieren.','Schnitzel dünn klopfen, salzen, in Mehl, Ei und Paniermehl wenden.','In reichlich Öl goldbraun ausbacken.','Mit Zitrone und Kartoffelsalat servieren.'],
+ pic:['plate','#f4f0e8','#f3f0e6',[['#d99a3d','schnitzel',1,0],['#f1dc9a','slice',9,11],['#f5e663','slice',1,13],['#3f8f3a','leaf',4,7]]]},
+{id:'oats',t:'Overnight Oats mit Beeren',min:5,p:1,k:'Frühstück',n:[300,380,15,52,16,11,3,0.2,8],
+ i:[['haferflocken','60 g Haferflocken'],['joghurt','100 g Joghurt'],['milch','100 ml Milch'],['beeren','1 Handvoll Beeren'],['banane','½ Banane'],['nüsse','1 EL Nüsse']],
+ s:['Haferflocken, Joghurt und Milch im Glas verrühren.','Über Nacht in den Kühlschrank stellen.','Morgens mit Beeren, Banane und Nüssen toppen.'],
+ pic:['bowl','#f6f1e4','#efe6d2',[['#d9c49b','dot',30,4],['#3c3a8f','dot',8,8],['#c4163c','dot',7,8],['#f4e09a','slice',4,11],['#9c6b3e','dot',5,5]]]},
+{id:'paprika',t:'Gefüllte Paprika',min:60,p:4,k:'Ofen',n:[400,450,26,30,11,24,10,1.6,5],
+ i:[['paprika','4 Paprika'],['hackfleisch','400 g Hack'],['reis','100 g Reis'],['zwiebel','1 Zwiebel'],['dosentomaten','400 g passierte Tomaten'],['käse','80 g geriebener Käse'],['salz','Salz, Pfeffer, Paprikapulver']],
+ s:['Reis halbgar kochen. Hack mit Zwiebel anbraten, Reis untermischen, würzen.','Paprika aushöhlen und füllen.','In eine Form mit Tomatensoße setzen, Käse darüber.','Bei 180 °C 35 Minuten backen.'],
+ pic:['pan','#b33424','#c84a2c',[['#d6362a','pepper',3,30],['#f4cf6a','blob',3,14],['#3f8f3a','leaf',4,7]]]},
+{id:'spaetzle',t:'Käsespätzle',min:40,p:4,k:'Deftig',n:[400,820,32,70,4,44,24,2.2,3],
+ i:[['mehl','400 g Mehl'],['ei','4 Eier'],['käse','250 g Bergkäse'],['zwiebel','3 Zwiebeln'],['butter','3 EL Butter'],['salz','Salz, Pfeffer, Muskat']],
+ s:['Mehl, Eier, 150 ml Wasser und Salz zu einem zähen Teig schlagen.','Mit Spätzlehobel in kochendes Salzwasser drücken, abschöpfen.','Abwechselnd mit Käse in eine Form schichten, warm halten.','Zwiebeln in Butter goldbraun braten und darübergeben.'],
+ pic:['pan','#2d2a28','#f2d16b',[['#e9bf4d','noodle',30,10],['#a8622a','ring',10,9],['#3f8f3a','leaf',3,6]]]},
+{id:'tomsup',t:'Tomatensuppe',min:30,p:4,k:'Suppe',n:[350,180,4,20,14,9,1.5,1.3,4],
+ i:[['tomate','1 kg Tomaten oder 2 Dosen'],['zwiebel','1 Zwiebel'],['knoblauch','2 Zehen Knoblauch'],['karotte','1 Karotte'],['brühe','500 ml Brühe'],['öl','2 EL Olivenöl'],['basilikum','Basilikum'],['salz','Salz, Pfeffer, Prise Zucker']],
+ s:['Zwiebel, Knoblauch und Karotte in Öl anschwitzen.','Tomaten und Brühe dazu, 20 Minuten köcheln.','Fein pürieren und abschmecken.','Mit Basilikum servieren.'],
+ pic:['bowl','#f6f1e4','#d8432c',[['#f4ede0','swirl',1,0],['#2f7a2f','leaf',4,10]]]},
+{id:'burger',t:'Burger mit Ofenpommes',min:45,p:4,k:'Deftig',n:[450,820,40,70,12,40,14,2.4,6],
+ i:[['hackfleisch','500 g Rinderhack'],['brot','4 Burgerbrötchen'],['kartoffeln','800 g Kartoffeln'],['käse','4 Scheiben Käse'],['tomate','1 Tomate'],['salat','Salatblätter'],['zwiebel','1 rote Zwiebel'],['öl','2 EL Öl'],['salz','Salz, Pfeffer, Ketchup']],
+ s:['Kartoffeln in Stäbchen schneiden, mit Öl und Salz bei 220 °C 30 Minuten backen.','Hack zu 4 Patties formen, würzen, je Seite 3–4 Minuten braten, Käse darauf schmelzen.','Brötchen rösten.','Mit Salat, Tomate und Zwiebel belegen.'],
+ pic:['board','#c88a4a','#e8b86a',[['#b8742f','burger',1,0],['#f1c24b','fries',9,0]]]},
+{id:'friedrice',t:'Gebratener Reis mit Ei',min:20,p:2,k:'Asiatisch',n:[380,520,16,72,5,18,3,2.6,3],
+ i:[['reis','300 g gekochter Reis (vom Vortag)'],['ei','3 Eier'],['erbsen','100 g Erbsen'],['karotte','1 Karotte'],['lauch','2 Frühlingszwiebeln'],['sojasauce','3 EL Sojasauce'],['öl','2 EL Öl']],
+ s:['Karotte fein würfeln und mit Erbsen im Öl 3 Minuten braten.','Eier dazu, unter Rühren stocken lassen.','Reis dazu, kräftig braten.','Mit Sojasauce und Frühlingszwiebeln abschmecken.'],
+ pic:['bowl','#f6f1e4','#f1dd9c',[['#fbf8ef','rice',50,4],['#f7c531','blob',6,10],['#6fb33d','dot',14,6],['#ec8a2f','dot',12,5]]]},
+{id:'bananenbrot',t:'Bananenbrot',min:70,p:10,k:'Süß',n:[100,320,6,48,24,12,4,0.5,2],
+ i:[['banane','3 reife Bananen'],['mehl','250 g Mehl'],['ei','2 Eier'],['butter','80 g Butter'],['zucker','80 g Zucker'],['backpulver','1 TL Backpulver'],['nüsse','50 g Walnüsse']],
+ s:['Bananen zerdrücken, mit geschmolzener Butter, Eiern und Zucker verrühren.','Mehl, Backpulver und Nüsse unterheben.','In eine Kastenform füllen.','Bei 175 °C etwa 55 Minuten backen.'],
+ pic:['board','#c88a4a','#e8b86a',[['#8a5326','loaf',1,0],['#f4e09a','slice',3,12]]]}
+];
+// Zutaten zum Bewerten (Schlüssel, Anzeige)
+const ING=[['hähnchen','Hähnchen'],['hackfleisch','Hackfleisch'],['schnitzel','Schweinefleisch'],['lachs','Lachs'],['ei','Eier'],['milch','Milch'],['sahne','Sahne'],['butter','Butter'],['käse','Käse'],['parmesan','Parmesan'],['feta','Feta'],['mozzarella','Mozzarella'],['joghurt','Joghurt'],['nudeln','Nudeln'],['reis','Reis'],['kartoffeln','Kartoffeln'],['mehl','Mehl'],['haferflocken','Haferflocken'],['brot','Brot / Brötchen'],['zwiebel','Zwiebeln'],['knoblauch','Knoblauch'],['karotte','Karotten'],['paprika','Paprika'],['tomate','Tomaten'],['dosentomaten','Dosentomaten'],['tomatenmark','Tomatenmark'],['gurke','Gurke'],['brokkoli','Brokkoli'],['zucchini','Zucchini'],['spinat','Spinat'],['champignons','Pilze'],['lauch','Lauch / Frühlingszwiebel'],['sellerie','Sellerie'],['erbsen','Erbsen'],['mais','Mais'],['linsen','Linsen'],['kidneybohnen','Kidneybohnen'],['kokosmilch','Kokosmilch'],['currypaste','Currypaste'],['sojasauce','Sojasauce'],['oliven','Oliven'],['salat','Blattsalat'],['basilikum','Basilikum'],['zitrone','Zitrone'],['banane','Banane'],['beeren','Beeren'],['nüsse','Nüsse'],['hefe','Hefe'],['paniermehl','Paniermehl'],['brühe','Brühe'],['backpulver','Backpulver'],['zucker','Zucker']];
+const STAPLE=new Set(['salz','öl','zucker','brühe','backpulver']);
+const SYN={hack:'hackfleisch',rinderhack:'hackfleisch',hühnchen:'hähnchen',huhn:'hähnchen',chicken:'hähnchen',hähnchenbrust:'hähnchen',eier:'ei',tomaten:'tomate',kartoffel:'kartoffeln',pasta:'nudeln',spaghetti:'nudeln',nudel:'nudeln',zwiebeln:'zwiebel',möhre:'karotte',möhren:'karotte',karotten:'karotte',pilze:'champignons',champignon:'champignons',schwein:'schnitzel',schweinefleisch:'schnitzel',lachsfilet:'lachs',fisch:'lachs',brötchen:'brot',toast:'brot',frühlingszwiebel:'lauch',frühlingszwiebeln:'lauch',porree:'lauch',bohnen:'kidneybohnen',quark:'joghurt',sahne:'sahne',gouda:'käse',bergkäse:'käse',emmentaler:'käse',schafskäse:'feta',erdbeeren:'beeren',heidelbeeren:'beeren',himbeeren:'beeren',bananen:'banane',walnüsse:'nüsse',mandeln:'nüsse',passata:'dosentomaten','passierte tomaten':'dosentomaten',paprikaschote:'paprika',gurken:'gurke',zucchinis:'zucchini',linse:'linsen',hafer:'haferflocken',soja:'sojasauce',kokos:'kokosmilch'};
+
+R.push(
+{id:'plov',t:'Plov mit Lamm und Trockenfrüchten',min:90,p:4,k:'Aserbaidschanisch',n:[400,720,28,85,18,28,13,1.2,4],
+ i:[['reis','400 g Basmatireis'],['lamm','500 g Lammfleisch'],['zwiebel','2 Zwiebeln'],['trockenfrüchte','150 g Aprikosen und Rosinen'],['butter','80 g Butter'],['salz','Salz, Safran, Kurkuma']],
+ s:['Reis 1 Stunde in Salzwasser einweichen, dann 6 Minuten vorkochen und abgießen.','Safran in 3 EL heißem Wasser ziehen lassen.','Lamm würfeln und mit Zwiebeln in Butter anbraten, würzen, mit etwas Wasser 40 Minuten schmoren. Trockenfrüchte die letzten 10 Minuten mitgaren.','Reis in einem Topf mit Butter schichten, Safranwasser darüber, zugedeckt bei kleiner Hitze 40 Minuten dämpfen.','Reis mit Fleisch und Früchten anrichten.'],
+ pic:['plate','#f4f0e8','#f3e2a8',[['#fbf3d0','rice',70,4],['#e8a13a','rice',30,4],['#7a3f22','blob',6,14],['#d9822b','blob',6,9],['#3a2420','dot',10,5]]]},
+{id:'dolma',t:'Yarpaq Dolması (gefüllte Weinblätter)',min:90,p:4,k:'Aserbaidschanisch',n:[350,480,26,30,4,28,11,1.6,4],
+ i:[['weinblätter','40 Weinblätter (Glas)'],['hackfleisch','500 g Lamm- oder Rinderhack'],['reis','80 g Rundkornreis'],['zwiebel','2 Zwiebeln'],['kräuter','Dill, Minze, Koriander'],['joghurt','300 g Joghurt'],['knoblauch','2 Zehen Knoblauch'],['butter','2 EL Butter'],['salz','Salz, Pfeffer']],
+ s:['Weinblätter abspülen und Stiele entfernen.','Hack mit fein gehackter Zwiebel, Reis, Kräutern, Salz und Pfeffer verkneten.','Je 1 TL Füllung auf ein Blatt, Seiten einschlagen und fest aufrollen.','Dicht in einen Topf schichten, Butter und Wasser dazu, mit Teller beschweren, 60 Minuten leise köcheln.','Mit Knoblauch-Joghurt servieren.'],
+ pic:['plate','#f4f0e8','#f3f0e6',[['#5f7a2e','roll',14,0],['#fbfaf2','blob',1,18]]]},
+{id:'qutab',t:'Qutab mit Kräutern',min:50,p:4,k:'Aserbaidschanisch',n:[250,420,11,58,2,16,8,1.2,4],
+ i:[['mehl','300 g Mehl'],['kräuter','2 Bund Kräuter (Koriander, Dill, Petersilie)'],['spinat','200 g Spinat'],['lauch','4 Frühlingszwiebeln'],['butter','60 g Butter'],['joghurt','Joghurt zum Servieren'],['salz','Salz, Sumach']],
+ s:['Mehl, 160 ml Wasser und Salz zu einem glatten Teig kneten, 20 Minuten ruhen lassen.','Kräuter, Spinat und Frühlingszwiebeln fein hacken, salzen.','Teig in Kugeln teilen, sehr dünn rund ausrollen, Füllung auf eine Hälfte, zuklappen und Ränder andrücken.','In einer trockenen Pfanne je Seite 2 Minuten backen, heiß mit Butter bestreichen.','Mit Sumach und Joghurt servieren.'],
+ pic:['board','#c88a4a','#e8b86a',[['#efd29b','qutab',4,0],['#3f8f3a','leaf',6,7],['#9b2335','dot',14,3]]]},
+{id:'dusbere',t:'Düşbərə (Teigtaschen-Suppe)',min:80,p:4,k:'Aserbaidschanisch',n:[400,450,24,50,3,16,6,1.8,2],
+ i:[['mehl','300 g Mehl'],['ei','1 Ei'],['hackfleisch','300 g Lammhack'],['zwiebel','1 Zwiebel'],['brühe','1,5 l Fleischbrühe'],['kräuter','getrocknete Minze'],['essig','Weinessig und Knoblauch'],['salz','Salz, Pfeffer']],
+ s:['Mehl, Ei, etwas Wasser und Salz zu festem Teig kneten, 20 Minuten ruhen lassen.','Hack mit geriebener Zwiebel, Salz und Pfeffer mischen.','Teig dünn ausrollen, in 2-cm-Quadrate schneiden, je etwas Füllung hinein und zu kleinen Taschen falten.','In kochender Brühe 8–10 Minuten garen.','Mit Minze bestreuen, dazu Essig mit Knoblauch.'],
+ pic:['bowl','#f6f1e4','#e6c98a',[['#f7ecd2','dump',14,0],['#3f8f3a','dot',22,3]]]},
+{id:'lule',t:'Lülə Kabab mit Lavasch',min:40,p:4,k:'Aserbaidschanisch',n:[350,620,34,32,5,38,15,1.7,3],
+ i:[['lamm','600 g Lammhack (mit etwas Fett)'],['zwiebel','2 Zwiebeln'],['brot','Lavasch oder Fladenbrot'],['tomate','2 Tomaten'],['kräuter','Koriander, Petersilie'],['salz','Salz, Pfeffer, Sumach']],
+ s:['Eine Zwiebel fein reiben und gut ausdrücken, mit Hack, Salz und Pfeffer lange verkneten, 30 Minuten kühlen.','Mit nassen Händen länglich um flache Spieße formen.','Auf dem Grill oder in der Grillpfanne rundum 8–10 Minuten garen.','Zweite Zwiebel in Ringe schneiden und mit Sumach mischen.','Kabab mit Lavasch, Tomaten, Zwiebeln und Kräutern servieren.'],
+ pic:['board','#c88a4a','#e8b86a',[['#8a4a22','kebab',3,0],['#d8342a','slice',4,10],['#c78db5','ring',6,8],['#3f8f3a','leaf',5,8]]]},
+{id:'piti',t:'Piti (Lamm-Kichererbsen-Eintopf)',min:180,p:4,k:'Aserbaidschanisch',n:[450,560,34,36,6,30,13,1.6,8],
+ i:[['lamm','600 g Lamm mit Knochen'],['kichererbsen','200 g Kichererbsen (eingeweicht)'],['kartoffeln','4 Kartoffeln'],['zwiebel','1 Zwiebel'],['trockenfrüchte','8 getrocknete Aprikosen oder Pflaumen'],['salz','Salz, Safran, Minze']],
+ s:['Lamm und Kichererbsen mit Wasser aufkochen, abschäumen.','Zugedeckt 2 Stunden leise köcheln.','Kartoffeln, Zwiebel und Trockenfrüchte dazu, 40 Minuten weitergaren.','Mit Safranwasser, Salz und Minze abschmecken.','Traditionell im Tontopf servieren: erst Brühe mit Brot, dann Fleisch und Gemüse.'],
+ pic:['bowl','#b5663a','#c98a3c',[['#f0d58a','dot',14,9],['#7a3f22','blob',4,15],['#e7cf96','blob',3,12],['#3f8f3a','leaf',3,7]]]},
+{id:'dovga',t:'Dovğa (Joghurt-Kräuter-Suppe)',min:40,p:4,k:'Aserbaidschanisch',n:[350,220,12,24,9,8,4,1.0,3],
+ i:[['joghurt','1 kg Joghurt'],['reis','50 g Rundkornreis'],['kichererbsen','100 g gekochte Kichererbsen'],['kräuter','2 Bund Kräuter (Dill, Koriander, Minze)'],['spinat','100 g Spinat'],['ei','1 Ei'],['mehl','1 EL Mehl'],['salz','Salz']],
+ s:['Joghurt mit Ei, Mehl und 500 ml Wasser glatt rühren.','Unter ständigem Rühren in eine Richtung aufkochen, damit nichts gerinnt.','Reis dazu, 15 Minuten köcheln.','Gehackte Kräuter, Spinat und Kichererbsen dazu, 5 Minuten ziehen lassen.','Warm oder im Sommer kalt servieren.'],
+ pic:['bowl','#f6f1e4','#eef0d6',[['#5f9a3a','leaf',22,6],['#e7c98a','dot',8,8],['#fbfbf2','rice',14,3]]]},
+{id:'cigirtma',t:'Toyuq Çığırtması (Huhn mit Tomate und Ei)',min:45,p:4,k:'Aserbaidschanisch',n:[400,480,40,12,7,30,11,1.4,3],
+ i:[['hähnchen','800 g Hähnchenteile'],['tomate','4 Tomaten'],['zwiebel','2 Zwiebeln'],['ei','4 Eier'],['butter','3 EL Butter'],['kräuter','Koriander'],['salz','Salz, Pfeffer, Safran']],
+ s:['Hähnchen in Butter rundum goldbraun braten.','Zwiebeln dazu und weich dünsten.','Tomaten würfeln, dazugeben, 20 Minuten schmoren.','Eier verquirlen, darübergießen und zugedeckt stocken lassen.','Mit Koriander servieren.'],
+ pic:['pan','#2d2a28','#d2552e',[['#c77a35','blob',5,22],['#f7d14a','blob',6,14],['#fbfbf2','blob',4,10],['#3f8f3a','leaf',6,7]]]},
+{id:'kuku',t:'Göy Kükü (Kräuter-Omelett)',min:35,p:4,k:'Aserbaidschanisch',n:[200,300,16,6,2,24,7,1.0,3],
+ i:[['ei','6 Eier'],['kräuter','3 Bund Kräuter (Dill, Koriander, Petersilie)'],['lauch','4 Frühlingszwiebeln'],['nüsse','40 g Walnüsse'],['butter','3 EL Butter'],['joghurt','Joghurt zum Servieren'],['salz','Salz, Pfeffer, Kurkuma']],
+ s:['Kräuter und Frühlingszwiebeln sehr fein hacken.','Mit Eiern, Nüssen und Gewürzen verrühren.','In Butter in einer Pfanne zugedeckt 15 Minuten stocken lassen, wenden und 5 Minuten fertig braten.','In Stücke schneiden, mit Joghurt servieren.'],
+ pic:['pan','#2d2a28','#5f8f2e',[['#4b7a24','dot',40,6],['#a8742f','dot',8,6],['#f2c14e','dot',6,5]]]}
+);
+ING.push(['lamm','Lammfleisch'],['kräuter','Frische Kräuter (Dill, Koriander, Minze)'],['weinblätter','Weinblätter'],['kichererbsen','Kichererbsen'],['trockenfrüchte','Trockenfrüchte'],['essig','Essig']);
+STAPLE.add('essig');
+Object.assign(SYN,{lammfleisch:'lamm',hammel:'lamm',dill:'kräuter',koriander:'kräuter',minze:'kräuter',petersilie:'kräuter',kräuter:'kräuter',kichererbse:'kichererbsen',aprikosen:'trockenfrüchte',rosinen:'trockenfrüchte',pflaumen:'trockenfrüchte',weinblatt:'weinblätter',lavasch:'brot',fladenbrot:'brot'});
+
+R.push(
+{id:'rouladen',t:'Rinderrouladen mit Rotkohl',min:120,p:4,k:'Deftig',q:'Rinderroulade',n:[420,560,42,28,12,31,12,2.2,5],
+ i:[['rind','4 Rinderrouladen (je ca. 150 g)'],['senf','2 EL Senf'],['speck','80 g Speck, gewürfelt'],['zwiebel','2 Zwiebeln'],['gurke','2 Gewürzgurken'],['tomatenmark','1 EL Tomatenmark'],['brühe','400 ml Rinderbrühe'],['kartoffeln','800 g Kartoffeln'],['rotkohl','500 g Rotkohl (Glas oder frisch)'],['salz','Salz, Pfeffer, Lorbeer']],
+ s:['Rouladen flach ausbreiten, salzen, pfeffern und mit Senf bestreichen. Mit Speck, Zwiebelstreifen und Gurkenstreifen belegen.','Aufrollen und mit Küchengarn oder Rouladennadeln fixieren. In heißem Öl rundherum kräftig anbraten und herausnehmen.','Restliche Zwiebel und Tomatenmark im Bratfett anrösten, mit Brühe ablöschen, Rouladen und Lorbeer zugeben.','Zugedeckt bei niedriger Hitze 90 Minuten schmoren. Kartoffeln kochen und den Rotkohl erhitzen.','Sauce abschmecken, eventuell einkochen oder mit etwas Mehl binden und zu Rouladen, Kohl und Kartoffeln servieren.']},
+{id:'gulasch',t:'Rindergulasch mit Nudeln',min:120,p:4,k:'Deftig',q:'goulash',n:[450,590,41,48,8,24,8,2.0,5],
+ i:[['rind','700 g Rindergulasch'],['zwiebel','3 große Zwiebeln'],['paprika','2 Paprika'],['tomatenmark','2 EL Tomatenmark'],['brühe','500 ml Rinderbrühe'],['nudeln','300 g Bandnudeln'],['mehl','1 EL Mehl'],['salz','Salz, Pfeffer, Paprikapulver edelsüß, Kümmel, Majoran']],
+ s:['Fleisch trocken tupfen und portionsweise in heißem Öl kräftig anbraten. Herausnehmen.','Zwiebeln würfeln, im Bratfett goldbraun anrösten, Tomatenmark und Paprikapulver kurz mitrösten.','Fleisch zurückgeben, mit Mehl bestäuben, mit Brühe ablöschen und mit Gewürzen zugedeckt 90 Minuten schmoren.','Paprikawürfel die letzten 20 Minuten zugeben. Nudeln nach Packungsanweisung kochen und mit dem Gulasch servieren.']},
+{id:'kloepse',t:'Königsberger Klopse',min:50,p:4,k:'Deftig',q:'Königsberger Klopse',n:[430,520,30,42,6,22,10,2.4,3],
+ i:[['hackfleisch','500 g Hackfleisch gemischt'],['brot','1 altes Brötchen, eingeweicht'],['ei','1 Ei'],['zwiebel','1 Zwiebel'],['brühe','800 ml Brühe'],['butter','40 g Butter'],['mehl','40 g Mehl'],['sahne','100 ml Sahne'],['kapern','3 EL Kapern'],['zitrone','1/2 Zitrone'],['kartoffeln','700 g Kartoffeln'],['salz','Salz, Pfeffer, Muskat']],
+ s:['Hack mit ausgedrücktem Brötchen, Ei, fein gewürfelter Zwiebel und Gewürzen verkneten und zu Klopsen formen.','Brühe aufkochen, Klopse darin 15 Minuten gar ziehen lassen, herausnehmen. Brühe aufheben.','Butter schmelzen, Mehl einrühren, mit 500 ml Klopsbrühe und Sahne zu einer Sauce aufgießen und 5 Minuten köcheln.','Mit Kapern, Zitronensaft und Salz abschmecken, Klopse in der Sauce erwärmen und mit Salzkartoffeln servieren.']},
+{id:'frikadellen',t:'Frikadellen mit Kartoffelpüree',min:40,p:4,k:'Deftig',q:'Frikadelle',n:[400,580,32,38,5,32,15,2.0,4],
+ i:[['hackfleisch','500 g Hackfleisch gemischt'],['brot','1 Brötchen vom Vortag'],['ei','1 Ei'],['zwiebel','1 Zwiebel'],['senf','1 EL Senf'],['kartoffeln','800 g Kartoffeln'],['milch','100 ml Milch'],['butter','30 g Butter'],['salz','Salz, Pfeffer, Paprikapulver, Muskat']],
+ s:['Brötchen in Wasser einweichen und gut ausdrücken. Mit Hack, Ei, fein gewürfelter Zwiebel, Senf und Gewürzen verkneten.','Kartoffeln schälen, in Salzwasser 20 Minuten kochen.','Aus der Masse flache Frikadellen formen und in Öl bei mittlerer Hitze je Seite 5 bis 6 Minuten braten.','Kartoffeln abgießen, mit warmer Milch und Butter stampfen, mit Muskat abschmecken und zu den Frikadellen servieren.']},
+{id:'maultaschen',t:'Maultaschen in Brühe',min:75,p:4,k:'Suppe',q:'Maultaschen',n:[400,430,22,45,3,17,7,2.5,3],
+ i:[['mehl','300 g Mehl'],['ei','3 Eier'],['hackfleisch','200 g Hackfleisch'],['spinat','200 g Spinat'],['brot','1 Brötchen, eingeweicht'],['zwiebel','1 Zwiebel'],['brühe','1,2 l Rinderbrühe'],['kräuter','Schnittlauch oder Petersilie'],['salz','Salz, Pfeffer, Muskat']],
+ s:['Mehl, 2 Eier, 1 Prise Salz und 3 EL Wasser zu einem glatten Teig kneten und 30 Minuten ruhen lassen.','Spinat blanchieren, ausdrücken und hacken. Mit Hack, ausgedrücktem Brötchen, angebratener Zwiebel, 1 Ei und Gewürzen mischen.','Teig dünn ausrollen, Streifen schneiden, Füllung daraufgeben, zusammenklappen und die Ränder fest andrücken.','Maultaschen in leicht siedender Brühe 10 bis 12 Minuten gar ziehen lassen und mit Kräutern servieren.']},
+{id:'carbonara',t:'Spaghetti Carbonara',min:25,p:4,k:'Pasta',q:'Spaghetti alla carbonara',n:[350,640,28,70,3,28,11,1.6,3],
+ i:[['nudeln','400 g Spaghetti'],['speck','150 g Guanciale oder Speck'],['ei','3 Eier plus 1 Eigelb'],['parmesan','80 g Parmesan, gerieben'],['salz','Salz, schwarzer Pfeffer']],
+ s:['Spaghetti in reichlich Salzwasser al dente kochen, eine Tasse Nudelwasser aufheben.','Speck in Würfeln ohne Öl knusprig auslassen.','Eier, Eigelb, Parmesan und viel Pfeffer verrühren.','Nudeln zum Speck geben, Pfanne vom Herd nehmen, Eiermischung und etwas Nudelwasser unterheben, bis eine cremige Sauce entsteht.']},
+{id:'lasagne',t:'Lasagne al Forno',min:80,p:6,k:'Ofen',q:'lasagne',n:[380,520,27,38,8,28,13,1.9,3],
+ i:[['nudeln','250 g Lasagneplatten'],['hackfleisch','500 g Hackfleisch'],['dosentomaten','800 g Dosentomaten'],['zwiebel','1 Zwiebel'],['knoblauch','2 Knoblauchzehen'],['milch','500 ml Milch'],['butter','50 g Butter'],['mehl','50 g Mehl'],['parmesan','60 g Parmesan'],['mozzarella','125 g Mozzarella'],['salz','Salz, Pfeffer, Oregano, Muskat']],
+ s:['Zwiebel und Knoblauch anschwitzen, Hack krümelig braten, Tomaten zugeben und 20 Minuten einköcheln lassen.','Butter schmelzen, Mehl einrühren, Milch nach und nach zugießen und zu einer Béchamel köcheln. Mit Muskat würzen.','Eine Form abwechselnd mit Fleischsauce, Nudelplatten und Béchamel schichten, mit Béchamel und Käse abschließen.','Bei 190 Grad Ober-/Unterhitze 35 Minuten goldbraun backen und 10 Minuten ruhen lassen.']},
+{id:'pilzrisotto',t:'Pilzrisotto',min:35,p:4,k:'Vegetarisch',q:'mushroom risotto',n:[380,490,14,68,3,15,8,1.8,3],
+ i:[['reis','300 g Risottoreis'],['champignons','400 g Champignons'],['zwiebel','1 Zwiebel'],['knoblauch','1 Knoblauchzehe'],['brühe','1 l heiße Gemüsebrühe'],['butter','40 g Butter'],['parmesan','60 g Parmesan'],['kräuter','Petersilie'],['salz','Salz, Pfeffer']],
+ s:['Pilze in Scheiben in etwas Öl scharf anbraten, salzen und beiseite stellen.','Zwiebel und Knoblauch in Butter glasig dünsten, Reis zugeben und 2 Minuten mitrösten.','Nach und nach heiße Brühe kellenweise zugeben und unter Rühren 18 Minuten garen.','Pilze, Parmesan und restliche Butter unterrühren, kurz ruhen lassen und mit Petersilie servieren.']},
+{id:'aglioolio',t:'Spaghetti Aglio e Olio mit Garnelen',min:20,p:2,k:'Schnell',q:'spaghetti aglio e olio',n:[380,570,26,68,3,19,3,1.8,4],
+ i:[['nudeln','200 g Spaghetti'],['garnelen','200 g Garnelen, geschält'],['knoblauch','4 Knoblauchzehen'],['kräuter','1 Bund Petersilie'],['zitrone','1/2 Zitrone'],['salz','Salz, Pfeffer, Chiliflocken']],
+ s:['Spaghetti in Salzwasser al dente kochen, etwas Nudelwasser aufheben.','Knoblauch in Scheiben in reichlich Öl bei mittlerer Hitze goldgelb werden lassen, Chili zugeben.','Garnelen 2 bis 3 Minuten darin braten, bis sie rosa sind.','Nudeln, einen Schuss Nudelwasser, Petersilie und Zitronensaft untermischen und sofort servieren.']},
+{id:'menemen',t:'Menemen (türkisches Rührei mit Tomaten)',min:20,p:2,k:'Schnell',q:'menemen',n:[330,290,15,12,9,19,5,1.3,3],
+ i:[['ei','4 Eier'],['tomate','4 reife Tomaten'],['paprika','2 grüne Spitzpaprika'],['zwiebel','1 Zwiebel'],['butter','1 EL Butter'],['käse','50 g Schafskäse (optional)'],['brot','Fladenbrot zum Dippen'],['salz','Salz, Pfeffer, Chiliflocken']],
+ s:['Zwiebel und Paprika klein schneiden und in Butter und Öl 5 Minuten weich dünsten.','Tomaten würfeln, zugeben und 8 Minuten einkochen lassen, bis die Flüssigkeit fast verdampft ist.','Eier in die Pfanne schlagen, mit Salz, Pfeffer und Chili würzen und locker stocken lassen, dabei nur leicht rühren.','Direkt aus der Pfanne mit Fladenbrot servieren.']},
+{id:'imambayildi',t:'Imam Bayildi (gefüllte Auberginen)',min:70,p:4,k:'Ofen',q:'imam bayildi',n:[330,260,5,20,14,18,2.5,1.0,8],
+ i:[['aubergine','4 mittelgroße Auberginen'],['zwiebel','3 Zwiebeln'],['tomate','4 Tomaten'],['knoblauch','4 Knoblauchzehen'],['paprika','1 Paprika'],['kräuter','Petersilie'],['zucker','1 TL Zucker'],['salz','Salz, Pfeffer, Chiliflocken']],
+ s:['Auberginen längs tief einschneiden, salzen und in Öl rundherum 10 Minuten anbraten, bis sie weich werden.','Zwiebeln, Paprika und Knoblauch in Öl weich dünsten, gewürfelte Tomaten, Zucker und Petersilie zugeben und 10 Minuten schmoren.','Auberginen in eine Form legen, die Füllung in die Einschnitte geben, etwas Wasser und Öl angießen.','Bei 180 Grad 40 Minuten backen, lauwarm oder kalt servieren.']},
+{id:'padthai',t:'Pad Thai mit Tofu',min:30,p:3,k:'Asiatisch',q:'pad thai',n:[420,560,22,70,12,19,3,2.6,5],
+ i:[['reisnudeln','250 g breite Reisnudeln'],['tofu','200 g fester Tofu'],['ei','2 Eier'],['karotte','1 Karotte'],['lauch','3 Frühlingszwiebeln'],['sojasauce','3 EL Sojasauce'],['zucker','2 EL Zucker'],['nüsse','50 g Erdnüsse'],['zitrone','1 Limette oder Zitrone'],['salz','Chiliflocken, Pfeffer']],
+ s:['Reisnudeln in heißem Wasser nach Packung einweichen, abgießen.','Tofu würfeln und in einer großen Pfanne oder Wok knusprig braten, herausnehmen.','Karotte in Streifen anbraten, Eier hineinschlagen und stocken lassen, Nudeln, Tofu, Sojasauce, Zucker und Zitronensaft zugeben und 3 Minuten schwenken.','Mit Frühlingszwiebeln und gehackten Erdnüssen servieren.']},
+{id:'wokgemuese',t:'Gebratene Nudeln mit Gemüse und Hähnchen',min:25,p:3,k:'Asiatisch',q:'chow mein',n:[430,520,34,60,8,12,2,2.9,5],
+ i:[['nudeln','250 g Mie-Nudeln oder Spaghetti'],['hähnchen','300 g Hähnchenbrust'],['karotte','2 Karotten'],['paprika','1 Paprika'],['brokkoli','150 g Brokkoli'],['knoblauch','2 Knoblauchzehen'],['sojasauce','4 EL Sojasauce'],['salz','Pfeffer, Ingwer, Sesamöl']],
+ s:['Nudeln nach Packung kochen, abschrecken.','Hähnchen in Streifen scharf anbraten und herausnehmen.','Gemüse klein schneiden, mit Knoblauch und Ingwer im Wok 5 Minuten braten.','Nudeln und Hähnchen zugeben, mit Sojasauce und Sesamöl würzen und 3 Minuten durchschwenken.']},
+{id:'seelachs',t:'Seelachs mit Senfsauce und Salzkartoffeln',min:35,p:4,k:'Fisch',q:'fish fillet mustard sauce',n:[420,430,35,38,4,15,8,1.9,4],
+ i:[['fisch','600 g Seelachsfilet'],['zitrone','1 Zitrone'],['kartoffeln','800 g Kartoffeln'],['butter','30 g Butter'],['mehl','1 EL Mehl'],['milch','200 ml Milch'],['senf','2 EL körniger Senf'],['kräuter','Dill'],['salz','Salz, Pfeffer']],
+ s:['Kartoffeln schälen und in Salzwasser 20 Minuten kochen.','Butter schmelzen, Mehl einrühren, Milch zugießen und 5 Minuten köcheln. Senf und Dill unterrühren.','Fisch mit Zitrone beträufeln, salzen und pfeffern, in Öl 3 bis 4 Minuten je Seite braten oder bei 180 Grad 12 Minuten backen.','Fisch mit Sauce und Kartoffeln servieren.']},
+{id:'knoblauchgarnelen',t:'Knoblauch-Garnelen mit Ciabatta',min:15,p:2,k:'Schnell',q:'gambas al ajillo',n:[300,380,28,28,2,15,4,2.0,2],
+ i:[['garnelen','300 g Garnelen, geschält'],['knoblauch','4 Knoblauchzehen'],['brot','4 Scheiben Ciabatta'],['zitrone','1/2 Zitrone'],['kräuter','Petersilie'],['butter','1 EL Butter'],['salz','Salz, Pfeffer, Chiliflocken']],
+ s:['Knoblauch in dünne Scheiben schneiden und in Öl und Butter bei mittlerer Hitze anschwitzen.','Garnelen zugeben und 3 Minuten braten, bis sie rosa sind.','Mit Salz, Pfeffer, Chili, Zitronensaft und Petersilie abschmecken.','Mit geröstetem Ciabatta servieren.']},
+{id:'gratin',t:'Kartoffel-Gemüse-Gratin',min:70,p:4,k:'Vegetarisch',q:'potato gratin',n:[400,430,15,38,6,24,14,1.5,5],
+ i:[['kartoffeln','800 g Kartoffeln'],['zucchini','1 Zucchini'],['karotte','2 Karotten'],['sahne','250 ml Sahne'],['milch','150 ml Milch'],['käse','120 g Bergkäse, gerieben'],['knoblauch','1 Knoblauchzehe'],['salz','Salz, Pfeffer, Muskat']],
+ s:['Kartoffeln, Karotten und Zucchini in dünne Scheiben hobeln. Form mit Knoblauch ausreiben.','Sahne, Milch, Salz, Pfeffer und Muskat verrühren.','Gemüse schichten, Sahnemischung angießen und mit Käse bestreuen.','Bei 180 Grad 50 Minuten backen, bis die Oberfläche goldbraun ist.']},
+{id:'erbsensuppe',t:'Erbseneintopf mit Würstchen',min:50,p:4,k:'Suppe',q:'pea soup',n:[450,420,24,42,6,17,6,3.0,10],
+ i:[['erbsen','400 g gelbe oder grüne Erbsen, getrocknet'],['kartoffeln','300 g Kartoffeln'],['karotte','2 Karotten'],['sellerie','100 g Sellerie'],['zwiebel','1 Zwiebel'],['wurst','2 Wiener Würstchen'],['brühe','1,2 l Brühe'],['salz','Salz, Pfeffer, Majoran']],
+ s:['Erbsen über Nacht einweichen und abgießen.','Zwiebel würfeln, in Öl anschwitzen, Erbsen und Brühe zugeben und 30 Minuten köcheln.','Karotten, Sellerie und Kartoffeln würfeln und 15 Minuten mitgaren.','Würstchen in Scheiben darin erwärmen, mit Majoran abschmecken.']},
+{id:'bratkartoffeln',t:'Bratkartoffeln mit Spiegelei',min:35,p:2,k:'Schnell',q:'Bratkartoffeln',n:[400,540,18,48,3,29,9,1.4,5],
+ i:[['kartoffeln','600 g gekochte Kartoffeln vom Vortag'],['speck','80 g Speckwürfel'],['zwiebel','1 Zwiebel'],['ei','4 Eier'],['kräuter','Schnittlauch'],['salz','Salz, Pfeffer, Paprikapulver']],
+ s:['Kartoffeln in Scheiben schneiden.','Speck in einer großen Pfanne mit Öl auslassen, Kartoffeln zugeben und 12 Minuten knusprig braten.','Zwiebelringe zufügen und weitere 5 Minuten braten, würzen.','Eier separat als Spiegeleier braten und mit Schnittlauch auf den Kartoffeln servieren.']},
+{id:'currywurst',t:'Currywurst mit Pommes aus dem Ofen',min:40,p:4,k:'Deftig',q:'currywurst',n:[450,620,22,62,14,30,10,3.2,6],
+ i:[['wurst','4 Bratwürste'],['kartoffeln','900 g Kartoffeln'],['tomatenmark','3 EL Tomatenmark'],['zwiebel','1 Zwiebel'],['zucker','1 EL Zucker'],['essig','1 EL Essig'],['salz','Salz, Currypulver, Paprikapulver']],
+ s:['Kartoffeln in Stifte schneiden, mit Öl und Salz mischen und bei 220 Grad 30 Minuten backen, einmal wenden.','Zwiebel würfeln, anschwitzen, Tomatenmark, Zucker, Currypulver und 150 ml Wasser zugeben und 10 Minuten köcheln.','Mit Essig abschmecken und glatt pürieren.','Würste braten, in Scheiben schneiden und mit Sauce und Pommes servieren.']},
+{id:'wraps',t:'Hähnchen-Wraps mit Joghurtsauce',min:20,p:4,k:'Schnell',q:'chicken wrap',n:[330,430,30,40,6,12,3,2.0,4],
+ i:[['hähnchen','400 g Hähnchenbrust'],['tortilla','4 Weizentortillas'],['salat','Eisbergsalat'],['tomate','2 Tomaten'],['gurke','1/2 Gurke'],['joghurt','200 g Joghurt'],['knoblauch','1 Knoblauchzehe'],['salz','Salz, Pfeffer, Paprikapulver, Kreuzkümmel']],
+ s:['Hähnchen in Streifen schneiden, würzen und in Öl 6 Minuten braten.','Joghurt mit Knoblauch, Salz und Pfeffer verrühren.','Tortillas kurz in der Pfanne erwärmen.','Mit Salat, Tomaten, Gurke und Hähnchen belegen, Sauce darüber geben und einrollen.']},
+{id:'kichererbsencurry',t:'Kichererbsen-Spinat-Curry',min:30,p:4,k:'Vegetarisch',q:'chana masala',n:[380,400,14,48,8,15,8,1.7,11],
+ i:[['kichererbsen','2 Dosen Kichererbsen (800 g)'],['spinat','300 g Blattspinat'],['dosentomaten','400 g Dosentomaten'],['kokosmilch','200 ml Kokosmilch'],['zwiebel','1 Zwiebel'],['knoblauch','2 Knoblauchzehen'],['reis','250 g Basmatireis'],['salz','Salz, Pfeffer, Currypulver, Kreuzkümmel, Ingwer']],
+ s:['Zwiebel, Knoblauch und Ingwer in Öl anbraten, Gewürze kurz mitrösten.','Tomaten und Kokosmilch zugeben und 10 Minuten köcheln.','Kichererbsen und Spinat unterrühren und 8 Minuten garen.','Reis kochen und zum Curry servieren.']},
+{id:'koefte',t:'Türkische Köfte mit Reis und Salat',min:40,p:4,k:'Deftig',q:'Kofta kebab',n:[420,520,30,44,5,20,8,1.9,4],
+ i:[['hackfleisch','500 g Hackfleisch Lamm oder Rind'],['zwiebel','1 Zwiebel'],['knoblauch','2 Knoblauchzehen'],['paniermehl','3 EL Paniermehl'],['kräuter','Petersilie'],['reis','250 g Reis'],['tomate','2 Tomaten'],['gurke','1 Gurke'],['salz','Salz, Pfeffer, Kreuzkümmel, Paprikapulver']],
+ s:['Hack mit geriebener Zwiebel, Knoblauch, Paniermehl, Petersilie und Gewürzen kneten.','Ovale Köfte formen und 20 Minuten kühlen.','In der Pfanne oder im Ofen bei 200 Grad 12 Minuten braten.','Reis kochen, Tomaten und Gurke zu Salat verarbeiten und alles servieren.']},
+{id:'caesar',t:'Caesar Salad mit Hähnchen',min:30,p:2,k:'Salat',q:'Caesar salad',n:[380,520,38,22,4,26,8,2.0,3],
+ i:[['hähnchen','300 g Hähnchenbrust'],['salat','1 Romanasalat'],['brot','2 Scheiben Brot'],['parmesan','40 g Parmesan'],['joghurt','100 g Joghurt'],['zitrone','1/2 Zitrone'],['knoblauch','1 Knoblauchzehe'],['salz','Salz, Pfeffer, Senf']],
+ s:['Hähnchen würzen und 6 bis 7 Minuten je Seite braten, in Scheiben schneiden.','Brot würfeln und in Öl knusprig rösten.','Joghurt, Parmesan, Zitronensaft, Knoblauch und Senf zum Dressing verrühren.','Salat mit Dressing mischen, Hähnchen und Croutons darauf geben.']},
+{id:'soljanka',t:'Soljanka',min:50,p:4,k:'Suppe',q:'solyanka',n:[400,300,18,14,6,19,7,3.3,3],
+ i:[['wurst','200 g Wurst oder Schinken'],['gurke','3 Gewürzgurken'],['zwiebel','2 Zwiebeln'],['paprika','1 Paprika'],['tomatenmark','3 EL Tomatenmark'],['brühe','1 l Brühe'],['oliven','8 Oliven'],['zitrone','1 Zitrone'],['sahne','Saure Sahne'],['salz','Salz, Pfeffer, Paprikapulver']],
+ s:['Zwiebeln und Wurst in Öl anbraten.','Paprika und Tomatenmark zugeben und kurz rösten.','Brühe, Gurken und etwas Gurkenwasser zugeben und 25 Minuten köcheln.','Oliven zufügen, mit Zitrone abschmecken und mit saurer Sahne servieren.']},
+{id:'gnocchi',t:'Gnocchi in Tomaten-Mozzarella-Sauce',min:30,p:4,k:'Ofen',q:'baked gnocchi',n:[380,460,19,52,6,18,9,1.8,4],
+ i:[['gnocchi','600 g Gnocchi'],['dosentomaten','400 g Dosentomaten'],['mozzarella','250 g Mozzarella'],['knoblauch','2 Knoblauchzehen'],['basilikum','Basilikum'],['salz','Salz, Pfeffer, Oregano']],
+ s:['Knoblauch anbraten, Tomaten zugeben und 10 Minuten köcheln.','Gnocchi in der Form mit der Sauce mischen.','Mozzarella darauf verteilen.','Bei 200 Grad 15 Minuten überbacken.']}
+);
+ING.push(['rind','Rindfleisch'],['senf','Senf'],['speck','Speck'],['kapern','Kapern'],['rotkohl','Rotkohl'],['garnelen','Garnelen'],['aubergine','Aubergine'],['reisnudeln','Reisnudeln'],['tofu','Tofu'],['fisch','Fischfilet'],['wurst','Wurst'],['tortilla','Tortillas'],['gnocchi','Gnocchi']);
+Object.assign(SYN,{'rindfleisch':'rind','garnele':'garnelen','auberginen':'aubergine','bratwurst':'wurst','würstchen':'wurst','seelachs':'fisch'});
+
+R.push(
+{id:'apfelstrudel',t:'Apfelstrudel mit Vanillesauce',min:75,p:6,k:'Nachtisch',q:'apple strudel',n:[150,290,4,45,22,10,5,0.1,3],
+ i:[['mehl','250 g Mehl'],['öl','4 EL Öl'],['salz','1 Prise Salz, 1 TL Zimt'],['apfel','1 kg Äpfel'],['rosinen','60 g Rosinen'],['paniermehl','50 g Semmelbrösel'],['butter','50 g Butter'],['zucker','80 g Zucker']],
+ s:['Mehl, 150 ml lauwarmes Wasser, Öl und Salz zu einem glatten Teig kneten und 30 Minuten abgedeckt ruhen lassen.','Äpfel schälen, in dünne Scheiben schneiden und mit Zucker, Zimt und Rosinen mischen. Brösel in der Hälfte der Butter goldbraun rösten.','Teig auf einem Tuch hauchdünn ausziehen, mit Bröseln bestreuen, Äpfel darauf verteilen und mithilfe des Tuchs aufrollen.','Strudel auf ein Blech legen, mit flüssiger Butter bestreichen und bei 190 Grad 40 Minuten backen.','Warm mit Vanillesauce oder Puderzucker servieren.']},
+{id:'tiramisu',t:'Tiramisu',min:30,p:8,k:'Nachtisch',q:'tiramisu',n:[150,390,6,33,24,25,15,0.2,1],
+ i:[['mascarpone','500 g Mascarpone'],['ei','3 Eier'],['zucker','80 g Zucker'],['löffelbiskuit','200 g Löffelbiskuits'],['kaffee','250 ml starker Espresso, abgekühlt'],['kakao','2 EL Kakaopulver'],['salz','1 Prise Salz']],
+ s:['Eier trennen. Eigelb mit Zucker cremig aufschlagen und die Mascarpone unterrühren.','Eiweiß mit Salz steif schlagen und vorsichtig unter die Creme heben.','Löffelbiskuits kurz in den Espresso tauchen und eine Form damit auslegen.','Die Hälfte der Creme darauf verteilen, eine zweite Schicht Biskuits und die restliche Creme folgen lassen.','Mindestens 4 Stunden kalt stellen und vor dem Servieren mit Kakao bestäuben.']},
+{id:'kaiserschmarrn',t:'Kaiserschmarrn mit Apfelmus',min:30,p:3,k:'Nachtisch',q:'kaiserschmarrn',n:[250,520,15,62,30,23,11,0.4,2],
+ i:[['ei','4 Eier'],['mehl','200 g Mehl'],['milch','300 ml Milch'],['zucker','50 g Zucker'],['rosinen','40 g Rosinen'],['butter','40 g Butter'],['puderzucker','2 EL Puderzucker'],['apfelmus','200 g Apfelmus'],['salz','1 Prise Salz']],
+ s:['Eier trennen. Eigelb mit Milch, Mehl, Zucker und Salz glatt verrühren, Rosinen untermischen.','Eiweiß steif schlagen und locker unter den Teig heben.','Butter in einer großen Pfanne erhitzen, den Teig hineingeben und bei mittlerer Hitze 4 Minuten backen, bis die Unterseite goldbraun ist.','Wenden, mit zwei Gabeln in Stücke reißen und weitere 3 Minuten rösten.','Mit Puderzucker bestäuben und mit Apfelmus servieren.']},
+{id:'gruetze',t:'Rote Grütze mit Vanillesauce',min:25,p:4,k:'Nachtisch',q:'rote grütze',n:[250,250,3,48,40,5,3,0.1,3],
+ i:[['beeren','600 g gemischte rote Beeren (frisch oder TK)'],['saft','250 ml roter Fruchtsaft'],['zucker','80 g Zucker'],['speisestärke','40 g Speisestärke'],['milch','250 ml Milch'],['vanille','1 Vanilleschote oder Vanillezucker'],['eigelb','2 Eigelb']],
+ s:['Beeren mit Saft und Zucker aufkochen und 3 Minuten köcheln lassen.','Speisestärke mit etwas kaltem Wasser glatt rühren, einrühren und kurz aufkochen, bis die Grütze andickt.','In Schälchen füllen und mindestens 2 Stunden kalt stellen.','Für die Sauce Milch mit Vanille erhitzen, mit Eigelb und etwas Zucker verrühren und unter Rühren bis kurz vor dem Kochen erwärmen.','Abkühlen lassen und zur Grütze reichen.']},
+{id:'milchreis',t:'Milchreis mit Zimt und Zucker',min:40,p:4,k:'Nachtisch',q:'rice pudding',n:[300,380,9,65,28,9,6,0.2,1],
+ i:[['milch','1 l Vollmilch'],['reis','200 g Milchreis'],['zucker','60 g Zucker'],['vanille','1 Päckchen Vanillezucker'],['butter','1 TL Butter'],['zimt','Zimt und 2 EL Zucker zum Bestreuen'],['salz','1 Prise Salz']],
+ s:['Milch mit Salz, Zucker, Vanillezucker und Butter aufkochen.','Reis einrühren, Hitze reduzieren und 35 Minuten bei kleinster Hitze quellen lassen, dabei oft umrühren.','Wenn der Reis weich und cremig ist, vom Herd nehmen und 5 Minuten ruhen lassen.','Warm mit Zimt und Zucker servieren, wer mag mit Kirschen oder Apfelmus.']},
+{id:'kaesekuchen',t:'Klassischer Käsekuchen',min:90,p:12,k:'Nachtisch',q:'german cheesecake',n:[120,300,11,33,22,14,8,0.3,0.5],
+ i:[['mehl','250 g Mehl'],['butter','125 g Butter'],['zucker','200 g Zucker'],['ei','4 Eier'],['quark','1 kg Magerquark'],['puddingpulver','1 Päckchen Vanillepudding-Pulver'],['zitrone','1 Zitrone (Saft und Abrieb)'],['milch','100 ml Milch'],['backpulver','1 TL Backpulver']],
+ s:['Mehl, Butter, 70 g Zucker, 1 Ei und Backpulver zu einem Mürbeteig kneten und 30 Minuten kühlen.','Teig in eine Springform (26 cm) drücken, Rand hochziehen.','Quark, restlichen Zucker, Eier, Puddingpulver, Milch, Zitronensaft und Abrieb glatt verrühren und auf den Teig gießen.','Bei 175 Grad etwa 60 Minuten backen, bis die Oberfläche goldgelb ist.','Im ausgeschalteten Ofen eine Stunde auskühlen lassen, damit sie nicht einfällt.']},
+{id:'schokomuffins',t:'Schoko-Muffins',min:35,p:12,k:'Nachtisch',q:'chocolate muffins',n:[80,330,5,38,24,17,8,0.3,2],
+ i:[['mehl','250 g Mehl'],['kakao','30 g Kakaopulver'],['backpulver','2 TL Backpulver'],['zucker','150 g Zucker'],['ei','2 Eier'],['milch','200 ml Milch'],['öl','100 ml Öl'],['schokolade','100 g Schokotropfen oder gehackte Schokolade'],['salz','1 Prise Salz']],
+ s:['Backofen auf 180 Grad vorheizen und ein Muffinblech mit Förmchen auslegen.','Mehl, Kakao, Backpulver, Zucker und Salz mischen.','Eier, Milch und Öl verquirlen, zu den trockenen Zutaten geben und kurz verrühren, bis keine Mehlnester mehr da sind.','Schokotropfen unterheben und den Teig auf 12 Förmchen verteilen.','20 bis 22 Minuten backen und auf einem Gitter auskühlen lassen.']},
+{id:'schokomousse',t:'Schokoladenmousse',min:25,p:4,k:'Nachtisch',q:'chocolate mousse',n:[100,300,5,22,20,22,13,0.1,2],
+ i:[['schokolade','200 g Zartbitterschokolade'],['sahne','200 ml Sahne'],['ei','3 Eier'],['zucker','30 g Zucker'],['salz','1 Prise Salz']],
+ s:['Schokolade hacken und über dem Wasserbad schmelzen, kurz abkühlen lassen.','Eigelb mit Zucker über dem Wasserbad cremig aufschlagen und unter die Schokolade rühren.','Sahne steif schlagen. Eiweiß mit Salz separat steif schlagen.','Zuerst die Sahne, dann den Eischnee vorsichtig unterheben.','In Gläser füllen und mindestens 3 Stunden kalt stellen.']},
+{id:'pannacotta',t:'Panna Cotta mit Beerensauce',min:20,p:4,k:'Nachtisch',q:'panna cotta',n:[150,280,3,20,19,21,13,0.1,1],
+ i:[['sahne','400 ml Sahne'],['milch','100 ml Milch'],['zucker','50 g Zucker plus 2 EL für die Sauce'],['gelatine','4 Blatt Gelatine'],['vanille','1 Vanilleschote'],['beeren','200 g Beeren']],
+ s:['Gelatine 5 Minuten in kaltem Wasser einweichen.','Sahne, Milch, Zucker und Vanillemark erhitzen, nicht kochen lassen.','Gelatine ausdrücken, in der heißen Sahne auflösen und in Förmchen oder Gläser füllen.','Mindestens 4 Stunden kalt stellen.','Beeren mit 2 EL Zucker kurz aufkochen, abkühlen lassen und über die Panna Cotta geben.']},
+{id:'quarkbeeren',t:'Quark-Beeren-Dessert im Glas',min:10,p:4,k:'Nachtisch',q:'quark berry dessert glass',n:[200,190,14,22,17,4,2.5,0.1,2],
+ i:[['quark','500 g Magerquark'],['joghurt','150 g Joghurt'],['beeren','300 g Beeren'],['honig','3 EL Honig'],['haferflocken','4 EL Haferflocken'],['vanille','1 TL Vanillezucker']],
+ s:['Quark, Joghurt, Honig und Vanillezucker glatt verrühren.','Haferflocken in einer trockenen Pfanne 3 Minuten rösten.','Abwechselnd Quarkcreme, Beeren und Haferflocken in Gläser schichten.','Sofort servieren oder 30 Minuten kühlen.']},
+{id:'parfait',t:'Vanille-Parfait mit Beerensauce',min:30,p:8,k:'Nachtisch',q:'parfait dessert',n:[120,310,5,22,20,22,12,0.1,1],
+ i:[['eigelb','4 Eigelb'],['zucker','100 g Zucker plus 2 EL für die Sauce'],['sahne','400 ml Sahne'],['vanille','1 Vanilleschote'],['beeren','300 g Beeren']],
+ s:['Eigelb, Zucker und Vanillemark über dem Wasserbad dickcremig aufschlagen, dann kalt weiterschlagen.','Sahne steif schlagen und unterheben.','In eine mit Frischhaltefolie ausgelegte Kastenform füllen und mindestens 6 Stunden einfrieren.','Beeren mit 2 EL Zucker aufkochen und pürieren.','Parfait stürzen, in Scheiben schneiden und mit der Sauce servieren.']},
+{id:'bananeneis',t:'Bananen-Eis in 5 Minuten',min:5,p:2,k:'Nachtisch',q:'banana ice cream',n:[150,150,2,32,20,1,0.2,0,3],
+ i:[['banane','3 reife Bananen, in Scheiben eingefroren'],['milch','2 EL Milch'],['kakao','1 EL Kakao (optional)'],['honig','1 TL Honig']],
+ s:['Bananen in Scheiben schneiden und mindestens 4 Stunden einfrieren.','Gefrorene Bananen mit Milch im Mixer cremig pürieren, bei Bedarf mit einem Löffel nachschieben.','Nach Wunsch Kakao oder Honig mitmixen.','Sofort als Softeis essen oder 30 Minuten einfrieren.']},
+{id:'vanillepudding',t:'Vanillepudding mit Karamell',min:25,p:4,k:'Nachtisch',q:'vanilla pudding',n:[200,210,6,34,26,5.5,3.5,0.2,0],
+ i:[['milch','600 ml Milch'],['speisestärke','40 g Speisestärke'],['zucker','120 g Zucker (80 g Pudding, 40 g Karamell)'],['vanille','1 Vanilleschote'],['eigelb','2 Eigelb'],['salz','1 Prise Salz']],
+ s:['40 g Zucker in einem Topf goldbraun karamellisieren, mit 2 EL Wasser ablöschen und in Förmchen verteilen.','Stärke mit 100 ml kalter Milch und Eigelb glatt rühren.','Restliche Milch mit 80 g Zucker, Vanille und Salz aufkochen, die Stärkemischung einrühren und 1 Minute köcheln lassen.','Pudding auf den Karamell gießen und 3 Stunden kalt stellen.','Zum Servieren auf Teller stürzen.']},
+{id:'crumble',t:'Apfel-Crumble',min:50,p:4,k:'Nachtisch',q:'apple crumble',n:[200,360,4,55,33,14,8,0.2,4],
+ i:[['apfel','800 g Äpfel'],['zucker','100 g Zucker'],['zimt','1 TL Zimt'],['mehl','150 g Mehl'],['butter','100 g kalte Butter'],['haferflocken','40 g Haferflocken'],['zitrone','1 EL Zitronensaft'],['salz','1 Prise Salz']],
+ s:['Äpfel schälen, würfeln und mit 30 g Zucker, Zimt und Zitronensaft mischen.','In eine gefettete Auflaufform geben.','Mehl, Haferflocken, restlichen Zucker, Salz und Butter zu groben Streuseln verkneten.','Streusel über die Äpfel verteilen und bei 190 Grad 30 bis 35 Minuten goldbraun backen.','Warm mit Vanilleeis oder -sauce servieren.']},
+{id:'lavakuchen',t:'Schokoladenkuchen mit flüssigem Kern',min:25,p:4,k:'Nachtisch',q:'chocolate lava cake',n:[100,400,6,36,28,26,15,0.2,2],
+ i:[['schokolade','150 g Zartbitterschokolade'],['butter','100 g Butter'],['ei','3 Eier'],['zucker','60 g Zucker'],['mehl','30 g Mehl'],['salz','1 Prise Salz']],
+ s:['Förmchen buttern und mit Zucker ausstreuen. Ofen auf 200 Grad vorheizen.','Schokolade und Butter über dem Wasserbad schmelzen.','Eier und Zucker schaumig schlagen, Schokomasse und Mehl unterrühren.','Teig in die Förmchen füllen und 10 bis 12 Minuten backen, der Rand soll fest, die Mitte weich sein.','Kurz ruhen lassen, auf Teller stürzen und sofort servieren.']},
+{id:'paxlava',t:'Paxlava (aserbaidschanisches Baklava mit Walnüssen)',min:90,p:20,k:'Nachtisch',q:'baklava',n:[60,260,4,28,18,15,5,0.1,1.5],
+ i:[['mehl','500 g Mehl'],['butter','250 g Butter, zerlassen'],['ei','2 Eier'],['joghurt','100 g Joghurt'],['nüsse','300 g gemahlene Walnüsse'],['zucker','450 g Zucker (150 g Füllung, 300 g Sirup)'],['kardamom','1 TL Kardamom'],['zitrone','1 Zitrone (Saft)'],['safran','1 Prise Safran']],
+ s:['Mehl, Eier, Joghurt, 100 g Butter und eine Prise Salz zu einem Teig kneten und 1 Stunde ruhen lassen.','Teig in Portionen teilen und hauchdünn ausrollen. Nüsse, 150 g Zucker und Kardamom mischen.','Die Teigblätter mit Butter bestreichen, schichten und zwischendurch Nussfüllung einstreuen.','In Rauten schneiden und bei 180 Grad 40 Minuten goldbraun backen.','Restlichen Zucker, 250 ml Wasser, Zitronensaft und Safran 10 Minuten zu Sirup kochen und über das heiße Gebäck gießen.']},
+{id:'sekerbura',t:'Şəkərbura (gefüllte Mandel-Halbmonde)',min:80,p:20,k:'Nachtisch',q:'shakarbura',n:[50,220,4,22,12,13,3,0.1,1.5],
+ i:[['mehl','400 g Mehl'],['butter','100 g Butter'],['milch','150 ml Milch'],['hefe','1 Päckchen Trockenhefe'],['ei','1 Ei plus 1 Eigelb zum Bestreichen'],['nüsse','200 g gemahlene Mandeln'],['zucker','120 g Zucker'],['kardamom','1 TL Kardamom'],['salz','1 Prise Salz']],
+ s:['Mehl, Hefe, Salz, Milch, Butter und Ei zu einem geschmeidigen Teig kneten und 40 Minuten gehen lassen.','Mandeln, Zucker und Kardamom für die Füllung vermischen.','Teig dünn ausrollen, Kreise ausstechen, Füllung daraufgeben und zu Halbmonden zusammendrücken.','Mit einer Gabel den Rand andrücken und mit Eigelb bestreichen.','Bei 180 Grad 20 Minuten goldbraun backen.']},
+{id:'qogal',t:'Qoğal (gewürzte Hefe-Schnecken)',min:90,p:12,k:'Nachtisch',q:'gogal azerbaijani pastry',n:[70,270,5,36,12,11,5,0.2,1.5],
+ i:[['mehl','500 g Mehl'],['milch','250 ml lauwarme Milch'],['hefe','1 Päckchen Trockenhefe'],['butter','100 g Butter'],['ei','1 Ei'],['zucker','60 g Zucker'],['kurkuma','1 TL Kurkuma'],['kreuzkümmel','1 TL Kreuzkümmel'],['salz','1 TL Salz']],
+ s:['Mehl, Hefe, Milch, Ei, Zucker und Salz zu einem Teig kneten und 1 Stunde gehen lassen.','Butter mit Kurkuma und Kreuzkümmel verrühren.','Teig dünn ausrollen, mit der Gewürzbutter bestreichen und aufrollen.','In Scheiben schneiden und auf ein Blech legen, 20 Minuten gehen lassen.','Bei 190 Grad etwa 20 Minuten goldbraun backen.']},
+{id:'zitronenkuchen',t:'Saftiger Zitronenkuchen',min:70,p:12,k:'Nachtisch',q:'lemon cake',n:[100,390,5,48,30,19,11,0.3,1],
+ i:[['butter','200 g weiche Butter'],['zucker','200 g Zucker'],['ei','4 Eier'],['mehl','250 g Mehl'],['backpulver','2 TL Backpulver'],['zitrone','3 Zitronen (Saft und Schale)'],['puderzucker','150 g Puderzucker für die Glasur'],['salz','1 Prise Salz']],
+ s:['Butter, Zucker, Salz und Zitronenabrieb schaumig rühren, Eier einzeln unterrühren.','Mehl mit Backpulver mischen und abwechselnd mit 4 EL Zitronensaft unterrühren.','Den Teig in eine gefettete Kastenform füllen und bei 175 Grad 50 bis 55 Minuten backen.','Puderzucker mit 3 EL Zitronensaft glattrühren und den Kuchen damit glasieren.','Auskühlen lassen und in Scheiben schneiden.']},
+{id:'bratapfel',t:'Bratapfel mit Nüssen und Vanillesauce',min:55,p:4,k:'Nachtisch',q:'baked apple',n:[220,260,4,40,32,9,3,0.1,5],
+ i:[['apfel','4 große Äpfel'],['nüsse','60 g gehackte Mandeln oder Walnüsse'],['rosinen','40 g Rosinen'],['honig','3 EL Honig'],['zimt','1 TL Zimt'],['butter','20 g Butter'],['milch','250 ml Milch'],['speisestärke','1 EL Speisestärke'],['vanille','1 TL Vanillezucker']],
+ s:['Äpfel waschen, das Kerngehäuse ausstechen und in eine Auflaufform setzen.','Nüsse, Rosinen, Honig, Zimt und Butter mischen und in die Äpfel füllen.','Bei 180 Grad 30 bis 35 Minuten backen, bis die Schale leicht platzt.','Milch mit Stärke und Vanillezucker unter Rühren aufkochen und zur Sauce andicken.','Bratäpfel warm mit der Sauce servieren.']}
+);
+ING.push(['apfel','Apfel'],['rosinen','Rosinen'],['puderzucker','Puderzucker'],['apfelmus','Apfelmus'],['mascarpone','Mascarpone'],['löffelbiskuit','Löffelbiskuits'],['kaffee','Espresso'],['kakao','Kakao'],['saft','Fruchtsaft'],['speisestärke','Speisestärke'],['vanille','Vanille'],['eigelb','Eigelb'],['zimt','Zimt'],['quark','Quark'],['puddingpulver','Puddingpulver'],['schokolade','Schokolade'],['gelatine','Gelatine'],['honig','Honig'],['kardamom','Kardamom'],['safran','Safran'],['kurkuma','Kurkuma'],['kreuzkümmel','Kreuzkümmel'],['kirschen','Kirschen']);
+Object.assign(SYN,{'äpfel':'apfel','eier':'ei','mandeln':'nüsse','walnüsse':'nüsse','vanillezucker':'vanille','topfen':'quark','kirsche':'kirschen','espresso':'kaffee','schoko':'schokolade'});
+
+ING.push(['tk-spinat','TK-Spinat'],['tk-beeren','TK-Beeren'],['tk-blätterteig','TK-Blätterteig'],['tk-fischstäbchen','TK-Fischstäbchen'],['tk-pommes','TK-Pommes'],['tk-gemüse','TK-Gemüse'],['tk-garnelen','TK-Garnelen'],['tk-pizza','TK-Pizza'],['tk-gnocchi','TK-Gnocchi'],['tk-kroketten','TK-Kroketten'],['tk-erbsen','TK-Erbsen'],['tk-rösti','TK-Rösti'],['tk-mango','TK-Mango'],['tk-nuggets','TK-Hähnchen-Nuggets']);
+Object.assign(SYN,{'fischstäbchen':'tk-fischstäbchen','pommes':'tk-pommes','garnelen':'tk-garnelen','blätterteig':'tk-blätterteig','tiefkühlspinat':'tk-spinat','rahmspinat':'tk-spinat','tiefkühlbeeren':'tk-beeren','waldbeeren':'tk-beeren','tk-himbeeren':'tk-beeren','gemüsemischung':'tk-gemüse','wokgemüse':'tk-gemüse','kroketten':'tk-kroketten','gnocchi':'tk-gnocchi','rösti':'tk-rösti','mango':'tk-mango','nuggets':'tk-nuggets','tiefkühlpizza':'tk-pizza','tiefkühlerbsen':'tk-erbsen','shrimps':'tk-garnelen','krabben':'tk-garnelen'});
+R.push(
+{id:'tkpizzaplus',t:'TK-Pizza aufgepeppt',min:25,p:2,k:'TK-Kombi',q:'pizza prosciutto rocket',n:[300,630,28,70,8,26,11,3.4,5],
+ i:[['tk-pizza','1 TK-Pizza Salami oder Margherita (ca. 350 g)'],['champignons','100 g Champignons'],['mozzarella','1 Kugel Mozzarella (125 g)'],['tomate','8 Kirschtomaten'],['basilikum','1 Handvoll frisches Basilikum'],['knoblauch','1 Zehe Knoblauch'],['salz','Salz, Pfeffer, Oregano, Olivenöl']],
+ s:['Backofen nach Packungsangabe vorheizen, meist 200 °C Ober-/Unterhitze.','Champignons in Scheiben schneiden, Tomaten halbieren, Knoblauch fein hacken und Mozzarella zupfen.','Pizza mit Pilzen, Tomaten, Knoblauch und Mozzarella belegen und mit etwas Öl beträufeln.','Wie auf der Packung angegeben backen, meist 10 bis 12 Minuten, bis der Käse goldbraun ist.','Mit frischem Basilikum und Oregano bestreuen und sofort servieren.']},
+{id:'tkfischwrap',t:'Fischstäbchen-Wraps mit Joghurtsauce',min:25,p:4,k:'TK-Kombi',q:'fish finger wrap',n:[230,360,20,38,5,14,3,1.9,4],
+ i:[['tk-fischstäbchen','12 TK-Fischstäbchen'],['joghurt','200 g Joghurt'],['gurke','1 Gurke'],['salat','4 Blätter Salat'],['karotte','1 Karotte'],['zitrone','1/2 Zitrone'],['kräuter','1 Handvoll Dill oder Schnittlauch'],['mehl','4 Weizentortillas (alternativ Fladenbrot)'],['salz','Salz, Pfeffer']],
+ s:['Fischstäbchen nach Packungsangabe im Ofen bei 200 °C oder in der Pfanne knusprig braten.','Joghurt mit Zitronensaft, gehackten Kräutern, Salz und Pfeffer verrühren.','Gurke in Scheiben schneiden, Karotte raspeln, Salat waschen.','Tortillas kurz in der trockenen Pfanne erwärmen.','Wraps mit Sauce, Salat, Gurke, Karotte und je drei Fischstäbchen füllen, einrollen und servieren.']},
+{id:'tkgemueseei',t:'TK-Gemüse-Pfanne mit Ei und Reis',min:20,p:2,k:'TK-Kombi',q:'vegetable fried rice egg',n:[350,440,18,60,6,14,3,1.5,7],
+ i:[['tk-gemüse','400 g TK-Gemüsemischung (z.B. Wok- oder Pfannengemüse)'],['reis','150 g Reis (gerne vom Vortag)'],['ei','3 Eier'],['zwiebel','1 Zwiebel'],['knoblauch','2 Zehen Knoblauch'],['sojasauce','2 EL Sojasauce'],['salz','Salz, Pfeffer, Paprikapulver, Öl']],
+ s:['Reis nach Packungsangabe kochen und abtropfen lassen.','Zwiebel würfeln, Knoblauch hacken und in heißem Öl 2 Minuten anbraten.','TK-Gemüse gefroren dazugeben und bei hoher Hitze 8 Minuten braten, bis es gar ist und das Wasser verdampft.','Reis untermischen, eine Mulde freimachen und die verquirlten Eier darin stocken lassen.','Alles vermengen, mit Sojasauce, Pfeffer und Paprika abschmecken.']},
+{id:'tkspinatlachs',t:'Spinat-Lachs-Nudeln mit Sahnesauce',min:25,p:3,k:'TK-Kombi',q:'salmon spinach pasta',n:[400,590,32,62,5,24,11,1.4,6],
+ i:[['nudeln','300 g Nudeln'],['tk-spinat','300 g TK-Blattspinat'],['lachs','250 g Lachsfilet (frisch oder aufgetaut)'],['sahne','150 ml Sahne'],['knoblauch','2 Zehen Knoblauch'],['zwiebel','1 Zwiebel'],['zitrone','1/2 Zitrone'],['parmesan','30 g Parmesan'],['salz','Salz, Pfeffer, Muskat, Öl']],
+ s:['Nudeln in Salzwasser bissfest kochen.','Zwiebel und Knoblauch würfeln und in Öl glasig dünsten. Gefrorenen Spinat dazugeben und zugedeckt 8 Minuten auftauen und garen.','Lachs in Würfel schneiden, mit in die Pfanne geben und 4 Minuten ziehen lassen.','Sahne einrühren, mit Salz, Pfeffer, Muskat und Zitronensaft abschmecken.','Nudeln unterheben und mit geriebenem Parmesan servieren.']},
+{id:'tkbltaschen',t:'Blätterteig-Taschen mit Hack und Paprika',min:40,p:4,k:'TK-Kombi',q:'puff pastry turnover',n:[160,380,16,24,3,24,11,1.3,2],
+ i:[['tk-blätterteig','1 Packung TK-Blätterteig (6 Platten, ca. 270 g)'],['hackfleisch','250 g Hackfleisch'],['paprika','1 Paprika'],['zwiebel','1 Zwiebel'],['käse','80 g geriebener Käse'],['tomatenmark','1 EL Tomatenmark'],['ei','1 Eigelb zum Bestreichen'],['salz','Salz, Pfeffer, Paprikapulver, Kreuzkümmel, Öl']],
+ s:['Blätterteigplatten nebeneinander auftauen lassen, ca. 10 Minuten.','Zwiebel und Paprika klein würfeln, mit Hack in Öl krümelig braten, Tomatenmark und Gewürze zugeben und abkühlen lassen.','Platten in je zwei Dreiecke oder Quadrate teilen, Füllung mit Käse daraufgeben, zusammenklappen und Ränder mit einer Gabel andrücken.','Mit verquirltem Eigelb bestreichen.','Bei 200 °C Ober-/Unterhitze 18 bis 20 Minuten goldbraun backen.']},
+{id:'tkpommesloaded',t:'Loaded Fries mit Käse und Hack',min:30,p:2,k:'TK-Kombi',q:'loaded fries',n:[350,640,26,58,6,34,14,2.6,6],
+ i:[['tk-pommes','500 g TK-Pommes'],['hackfleisch','150 g Hackfleisch'],['käse','100 g Cheddar oder Gouda, gerieben'],['tomate','1 Tomate'],['zwiebel','1 rote Zwiebel'],['joghurt','2 EL Joghurt oder Schmand'],['mais','3 EL Mais'],['salz','Salz, Pfeffer, Paprikapulver, Knoblauchpulver, Öl']],
+ s:['Pommes nach Packungsangabe im Ofen bei 220 °C knusprig backen.','Hack mit Paprika- und Knoblauchpulver in einer Pfanne krümelig und kross braten, salzen.','Tomate würfeln, Zwiebel in feine Ringe schneiden.','Pommes auf ein Blech geben, mit Hack, Mais und Käse bestreuen und 5 Minuten überbacken.','Mit Tomate, Zwiebel und einem Klecks Joghurt servieren.']},
+{id:'tkbeerenbowl',t:'Beeren-Smoothie-Bowl',min:10,p:2,k:'TK-Kombi',q:'smoothie bowl berries',n:[350,350,10,58,34,9,2,0.1,8],
+ i:[['tk-beeren','250 g TK-Beerenmischung'],['banane','2 Bananen (1 davon gefroren)'],['joghurt','150 g Joghurt'],['milch','50 ml Milch'],['haferflocken','4 EL Haferflocken'],['nüsse','2 EL gehackte Nüsse'],['beeren','Frische Beeren zum Garnieren']],
+ s:['Gefrorene Beeren, eine Banane, Joghurt und Milch im Mixer cremig pürieren, die Masse soll dickflüssig wie Eis sein.','Bei Bedarf einen Schuss Milch ergänzen.','In zwei Schalen füllen.','Die zweite Banane in Scheiben schneiden und mit Haferflocken, Nüssen und frischen Beeren auf der Bowl anrichten.']},
+{id:'tkgarnelenpasta',t:'Garnelen-Knoblauch-Pasta',min:20,p:2,k:'TK-Kombi',q:'garlic shrimp pasta',n:[380,560,30,70,6,18,6,1.6,5],
+ i:[['nudeln','200 g Spaghetti'],['tk-garnelen','250 g TK-Garnelen, küchenfertig'],['knoblauch','4 Zehen Knoblauch'],['tomate','150 g Kirschtomaten'],['butter','20 g Butter'],['zitrone','1/2 Zitrone'],['kräuter','Petersilie'],['salz','Salz, Pfeffer, Chiliflocken, Olivenöl']],
+ s:['Garnelen im Kühlschrank oder in kaltem Wasser auftauen und gut trockentupfen.','Spaghetti in Salzwasser bissfest kochen, eine Tasse Nudelwasser aufheben.','Knoblauch in Scheiben schneiden und in Olivenöl und Butter sanft anbraten, Chili und halbierte Tomaten zugeben.','Garnelen 3 bis 4 Minuten von beiden Seiten braten, mit Salz, Pfeffer und Zitronensaft würzen.','Nudeln mit einem Schuss Nudelwasser untermischen und mit gehackter Petersilie servieren.']},
+{id:'tkschmarrn',t:'Kaiserschmarrn mit Beerenkompott',min:35,p:2,k:'TK-Kombi',q:'kaiserschmarrn',n:[350,560,16,70,32,24,11,0.5,3],
+ i:[['mehl','150 g Mehl'],['milch','250 ml Milch'],['ei','4 Eier'],['butter','40 g Butter'],['zucker','3 EL Zucker plus Puderzucker'],['tk-beeren','250 g TK-Beeren für das Kompott'],['zitrone','1 Spritzer Zitronensaft'],['salz','1 Prise Salz, Vanillezucker']],
+ s:['Beeren mit 1 EL Zucker und Zitronensaft 8 Minuten köcheln lassen, bis ein Kompott entsteht.','Eier trennen, Eigelb mit Milch, Mehl, Vanillezucker und Salz glatt rühren, Eiweiß mit 1 EL Zucker steif schlagen und unterheben.','Butter in einer großen Pfanne erhitzen, Teig hineingießen und bei mittlerer Hitze 4 Minuten backen.','Wenden, in Stücke zerreißen und mit dem restlichen Zucker 3 Minuten karamellisieren.','Mit Puderzucker bestäuben und mit warmem Kompott servieren.']},
+{id:'tkkrokettenauf',t:'Kroketten-Auflauf mit Brokkoli und Schinkensahne',min:45,p:3,k:'TK-Kombi',q:'potato croquettes casserole',n:[380,590,24,48,5,34,16,2.0,5],
+ i:[['tk-kroketten','500 g TK-Kroketten'],['brokkoli','300 g Brokkoli'],['sahne','200 ml Sahne'],['käse','100 g geriebener Käse'],['zwiebel','1 Zwiebel'],['knoblauch','1 Zehe Knoblauch'],['ei','1 Ei'],['salz','Salz, Pfeffer, Muskat, Butter für die Form']],
+ s:['Brokkoli in Röschen teilen und 3 Minuten in Salzwasser vorgaren.','Sahne mit Ei, gepresstem Knoblauch, gewürfelter Zwiebel, Salz, Pfeffer und Muskat verrühren.','Brokkoli in eine gefettete Auflaufform geben, Kroketten gefroren darauf verteilen.','Die Sahnemischung angießen und mit Käse bestreuen.','Bei 190 °C Umluft ca. 30 Minuten goldbraun backen.']},
+{id:'tkerbsensuppe',t:'Cremige Erbsensuppe mit Minze',min:20,p:3,k:'TK-Kombi',q:'green pea soup',n:[400,280,14,30,8,11,5,1.8,9],
+ i:[['tk-erbsen','500 g TK-Erbsen'],['zwiebel','1 Zwiebel'],['kartoffeln','1 mittelgroße Kartoffel'],['brühe','600 ml Gemüsebrühe'],['sahne','80 ml Sahne'],['kräuter','Minze oder Petersilie'],['zitrone','1 Spritzer Zitronensaft'],['brot','Geröstetes Brot zum Servieren'],['salz','Salz, Pfeffer, Butter']],
+ s:['Zwiebel würfeln und in Butter glasig dünsten, gewürfelte Kartoffel kurz mitbraten.','Brühe angießen und 10 Minuten köcheln, bis die Kartoffel weich ist.','Gefrorene Erbsen zugeben und 5 Minuten garen, damit sie schön grün bleiben.','Mit Minze fein pürieren, Sahne einrühren und mit Salz, Pfeffer und Zitrone abschmecken.','Mit gerösteten Brotwürfeln servieren.']},
+{id:'tkgnocchipfanne',t:'Gnocchi-Pfanne mit Tomate und Mozzarella',min:20,p:2,k:'TK-Kombi',q:'gnocchi tomato mozzarella',n:[380,490,16,62,7,20,8,2.2,5],
+ i:[['tk-gnocchi','400 g TK-Gnocchi'],['tomate','250 g Kirschtomaten'],['mozzarella','1 Kugel Mozzarella (125 g)'],['tk-spinat','100 g TK-Spinat'],['knoblauch','2 Zehen Knoblauch'],['basilikum','Basilikum'],['salz','Salz, Pfeffer, Oregano, Olivenöl']],
+ s:['Gnocchi gefroren in Olivenöl 6 bis 8 Minuten rundherum goldbraun braten und aus der Pfanne nehmen.','Knoblauch und halbierte Tomaten in die Pfanne geben, 3 Minuten braten.','Gefrorenen Spinat zufügen und zugedeckt 4 Minuten auftauen, würzen.','Gnocchi zurückgeben, Mozzarella darüberzupfen und zugedeckt schmelzen lassen.','Mit Basilikum bestreuen.']},
+{id:'tkroestiei',t:'Rösti-Frühstück mit Spiegelei und Räucherlachs',min:20,p:2,k:'TK-Kombi',q:'rosti fried egg smoked salmon',n:[300,480,22,40,3,26,8,2.6,5],
+ i:[['tk-rösti','6 TK-Rösti oder Reibekuchen'],['ei','2 Eier'],['lachs','100 g Räucherlachs'],['joghurt','4 EL Joghurt oder Schmand'],['kräuter','Dill oder Schnittlauch'],['gurke','1/2 Gurke'],['zitrone','Zitronenspalten'],['salz','Salz, Pfeffer, Öl']],
+ s:['Rösti bei 200 °C im Ofen oder in der Pfanne nach Packungsangabe knusprig backen.','Spiegeleier in wenig Öl braten und leicht salzen.','Joghurt mit gehackten Kräutern, Zitronensaft, Salz und Pfeffer verrühren.','Rösti mit Joghurt, Lachs und Spiegelei belegen, dazu Gurkenscheiben reichen.']},
+{id:'tknuggetbowl',t:'Nugget-Salat-Bowl mit Honig-Senf-Dressing',min:25,p:2,k:'TK-Kombi',q:'chicken nuggets salad',n:[380,510,28,42,9,26,4,2.0,7],
+ i:[['tk-nuggets','10 TK-Hähnchen-Nuggets'],['salat','1 Kopf Römersalat oder Eisbergsalat'],['tomate','2 Tomaten'],['gurke','1/2 Gurke'],['mais','4 EL Mais'],['karotte','1 Karotte'],['joghurt','3 EL Joghurt'],['brot','2 Scheiben Brot für Croûtons'],['salz','Senf, Honig, Essig, Öl, Salz, Pfeffer']],
+ s:['Nuggets nach Packungsangabe im Ofen knusprig backen. Brot würfeln und mit etwas Öl mitrösten.','Joghurt mit Senf, Honig, Essig, Salz und Pfeffer zum Dressing verrühren.','Salat zupfen, Tomaten und Gurke schneiden, Karotte raspeln.','Alles in Schalen anrichten, Nuggets und Croûtons darauf geben und mit Dressing beträufeln.']},
+{id:'tkgarnelencurry',t:'Garnelen-Kokos-Curry mit Reis',min:25,p:3,k:'TK-Kombi',q:'shrimp coconut curry',n:[400,560,28,58,9,24,15,1.8,5],
+ i:[['tk-garnelen','300 g TK-Garnelen'],['kokosmilch','400 ml Kokosmilch'],['currypaste','1 bis 2 EL rote Currypaste'],['tk-gemüse','250 g TK-Gemüse (Paprika, Zucchini, Bohnen)'],['reis','200 g Reis'],['zwiebel','1 Zwiebel'],['knoblauch','2 Zehen Knoblauch'],['zitrone','Saft von 1/2 Limette oder Zitrone'],['salz','Salz, Zucker, Sojasauce, Öl']],
+ s:['Reis nach Packungsangabe kochen, Garnelen auftauen und trockentupfen.','Zwiebel und Knoblauch in Öl anbraten, Currypaste kurz mitrösten.','Kokosmilch angießen, gefrorenes Gemüse zugeben und 8 Minuten köcheln.','Garnelen einlegen und 3 bis 4 Minuten gar ziehen lassen.','Mit Salz, Sojasauce, einer Prise Zucker und Limettensaft abschmecken und über Reis servieren.']},
+{id:'tkerbsenpuffer',t:'Erbsen-Feta-Puffer mit Joghurtdip',min:30,p:3,k:'TK-Kombi',q:'pea fritters',n:[250,360,18,36,4,16,6,1.6,7],
+ i:[['tk-erbsen','300 g TK-Erbsen, aufgetaut'],['feta','100 g Feta'],['ei','2 Eier'],['mehl','5 EL Mehl'],['backpulver','1/2 TL Backpulver'],['joghurt','150 g Joghurt'],['kräuter','Minze, Petersilie oder Dill'],['knoblauch','1 Zehe Knoblauch'],['salz','Salz, Pfeffer, Öl zum Braten']],
+ s:['Erbsen grob zerdrücken, Feta zerbröseln und beides mit Eiern, Mehl, Backpulver und gehackten Kräutern verrühren.','Mit Salz und Pfeffer würzen.','Esslöffelweise Teig in heißes Öl geben, flach drücken und je Seite 3 bis 4 Minuten braten.','Joghurt mit Knoblauch, Salz und Kräutern verrühren und zu den Puffern servieren.']},
+{id:'tkbeerentarte',t:'Beeren-Blätterteig-Tarte',min:35,p:4,k:'TK-Kombi',q:'berry tart puff pastry',n:[150,255,4,30,14,13,6,0.3,2],
+ i:[['tk-blätterteig','1 Rolle oder 4 Platten TK-Blätterteig'],['tk-beeren','300 g TK-Beeren'],['zucker','3 EL Zucker'],['ei','1 Eigelb'],['joghurt','100 g Joghurt oder Quark'],['zitrone','Abrieb von 1/2 Zitrone'],['salz','1 TL Speisestärke, Puderzucker']],
+ s:['Blätterteig auftauen und auf ein Backblech mit Backpapier legen, einen Rand von 2 cm einritzen.','Joghurt mit 1 EL Zucker und Zitronenabrieb verrühren und innerhalb des Randes verstreichen.','Gefrorene Beeren mit Zucker und Stärke mischen und darauf verteilen, Rand mit Eigelb bestreichen.','Bei 200 °C ca. 25 Minuten backen, bis der Rand goldbraun ist.','Mit Puderzucker bestäuben, lauwarm servieren.']},
+{id:'tkwokpfanne',t:'Wok-Gemüse-Nudeln mit Hähnchen',min:25,p:2,k:'TK-Kombi',q:'stir fry noodles chicken',n:[400,480,34,64,9,10,2,3.1,7],
+ i:[['tk-gemüse','400 g TK-Wokgemüse'],['hähnchen','250 g Hähnchenbrust'],['nudeln','150 g Mie-Nudeln oder Spaghetti'],['sojasauce','3 EL Sojasauce'],['knoblauch','2 Zehen Knoblauch'],['salz','Ingwer, Chili, Pfeffer, Sesamöl, Öl']],
+ s:['Hähnchen in Streifen schneiden, mit 1 EL Sojasauce und Pfeffer marinieren.','Nudeln nach Packung garen und abgießen.','Hähnchen in heißem Öl 5 Minuten scharf anbraten, Knoblauch und Ingwer zugeben.','Gefrorenes Wokgemüse dazu und bei hoher Hitze 6 bis 8 Minuten braten, bis das Wasser verdampft ist.','Nudeln und restliche Sojasauce unterheben, mit Sesamöl und Chili abschmecken.']},
+{id:'tkpommestortilla',t:'Pommes-Tortilla mit Paprika',min:30,p:2,k:'TK-Kombi',q:'spanish tortilla',n:[300,485,20,38,4,28,8,1.6,4],
+ i:[['tk-pommes','300 g TK-Pommes'],['ei','5 Eier'],['zwiebel','1 Zwiebel'],['paprika','1 rote Paprika'],['käse','50 g geriebener Käse'],['kräuter','Petersilie'],['salz','Salz, Pfeffer, Paprikapulver, Öl']],
+ s:['Pommes im Ofen nach Packungsangabe vorbacken und grob zerkleinern.','Zwiebel und Paprika würfeln und in einer ofenfesten Pfanne in Öl 5 Minuten braten.','Eier mit Salz, Pfeffer, Paprikapulver, Käse und Petersilie verquirlen und mit den Pommes in die Pfanne geben.','Bei niedriger Hitze 8 Minuten stocken lassen, dann mit einem Teller wenden oder 5 Minuten im Ofen bei 200 °C fertig garen.','In Stücke schneiden und warm oder kalt essen.']},
+{id:'tkspinatboerek',t:'Spinat-Feta-Börek aus Blätterteig',min:45,p:4,k:'TK-Kombi',q:'borek spinach feta',n:[180,335,13,26,2,20,9,1.6,3],
+ i:[['tk-blätterteig','1 Packung TK-Blätterteig (6 Platten)'],['tk-spinat','300 g TK-Blattspinat, aufgetaut und ausgedrückt'],['feta','150 g Feta'],['zwiebel','1 Zwiebel'],['knoblauch','1 Zehe Knoblauch'],['ei','1 Ei'],['joghurt','1 EL Joghurt'],['salz','Salz, Pfeffer, Muskat, Sesam, Öl']],
+ s:['Spinat gut ausdrücken. Zwiebel in Öl anbraten, Knoblauch und Spinat kurz mitdünsten und abkühlen lassen.','Feta zerbröseln und mit Spinat, Ei und Joghurt vermengen, würzen.','Blätterteigplatten zu je einer Rolle mit Füllung formen, zu einer Schnecke legen oder in Stücke schneiden.','Mit verquirltem Ei bestreichen und mit Sesam bestreuen.','Bei 200 °C 25 Minuten goldbraun backen.']}
+);
+
+function rng(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return()=>{h=(h*1664525+1013904223)|0;return((h>>>0)%10000)/10000}}
+const BG=['#f2c14e','#e4572e','#4c9a8a','#f3a65a','#7c9ccf','#d9a6b5','#e6c79c'];
+const DEF={'Nachtisch':['plate','#f4f0e8','#e9c28a',[['#7a3f22','dot',10,8],['#c4163c','dot',8,7],['#fbf6e8','blob',3,12]]],'TK-Kombi':['pan','#2d2a28','#e6b45a',[['#d6362a','dot',10,8],['#3f8f3a','leaf',8,8],['#f7c531','blob',5,12]]]};
+function pic(r,idx){if(!r.pic)r.pic=DEF[r.k]||['plate','#f4f0e8','#e7a95a',[['#8e2a1e','blob',6,16],['#3f8f3a','leaf',6,8],['#f7d14a','dot',10,6]]];const [v,bg0,base,tops]=r.pic,rnd=rng(r.id),cx=200,cy=136,RX=118,RY=74;
+ const bg=BG[idx%BG.length];let o=`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration: ${r.t}"><defs><radialGradient id="l${r.id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient><pattern id="p${r.id}" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${bg}"/><rect width="12" height="24" fill="#fff" opacity=".10"/><rect width="24" height="12" fill="#fff" opacity=".08"/></pattern></defs><rect width="400" height="260" fill="url(#p${r.id})"/>`;
+ o+=`<ellipse cx="${cx+10}" cy="${cy+30}" rx="${RX+50}" ry="${RY+26}" fill="#000" opacity=".18"/>`;
+ if(v==='plate')o+=`<ellipse cx="${cx}" cy="${cy+8}" rx="${RX+42}" ry="${RY+28}" fill="#d9d6cf"/><ellipse cx="${cx}" cy="${cy}" rx="${RX+42}" ry="${RY+28}" fill="#fbfaf6"/><ellipse cx="${cx}" cy="${cy+2}" rx="${RX+8}" ry="${RY+6}" fill="#efece4"/>`;
+ if(v==='bowl')o+=`<path d="M${cx-RX-30} ${cy-4} Q${cx} ${cy+RY*2.3} ${cx+RX+30} ${cy-4}Z" fill="${bg0}"/><path d="M${cx-RX-30} ${cy-4} Q${cx} ${cy+RY*2.3} ${cx+RX+30} ${cy-4}Z" fill="#000" opacity=".08"/><ellipse cx="${cx}" cy="${cy-4}" rx="${RX+30}" ry="${RY+16}" fill="${bg0}"/><ellipse cx="${cx}" cy="${cy-2}" rx="${RX+14}" ry="${RY+6}" fill="#000" opacity=".1"/>`;
+ if(v==='pan')o+=`<rect x="${cx+RX+20}" y="${cy-10}" width="110" height="18" rx="9" fill="#2a2522" transform="rotate(-12 ${cx+RX+20} ${cy})"/><ellipse cx="${cx}" cy="${cy+8}" rx="${RX+32}" ry="${RY+24}" fill="#1f1b19"/><ellipse cx="${cx}" cy="${cy}" rx="${RX+32}" ry="${RY+22}" fill="#3a3430"/><ellipse cx="${cx}" cy="${cy+2}" rx="${RX+16}" ry="${RY+10}" fill="${bg0}"/>`;
+ if(v==='board')o+=`<ellipse cx="${cx}" cy="${cy+10}" rx="${RX+46}" ry="${RY+32}" fill="#8f5a2b"/><ellipse cx="${cx}" cy="${cy}" rx="${RX+46}" ry="${RY+32}" fill="${bg0}"/><ellipse cx="${cx}" cy="${cy}" rx="${RX+20}" ry="${RY+14}" fill="none" stroke="#a86f39" stroke-width="2" opacity=".5"/>`;
+ if(v!=='board')o+=`<ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" fill="${base}"/>`;
+ const pt=(k=1)=>{const a=rnd()*6.283,d=Math.sqrt(rnd())*.82*k;return[cx+Math.cos(a)*RX*d,cy+Math.sin(a)*RY*d]};
+ for(const [c,sh,n,sz] of tops){for(let j=0;j<n;j++){const [x,y]=pt(),rot=Math.round(rnd()*360),s=sz*(.75+rnd()*.5);
+  switch(sh){
+  case'dot':o+=`<circle cx="${x}" cy="${y}" r="${s/2}" fill="${c}"/>`;break;
+  case'rice':o+=`<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s/2.4}" fill="${c}" transform="rotate(${rot} ${x} ${y})"/>`;break;
+  case'blob':o+=`<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s*.72}" fill="${c}" transform="rotate(${rot} ${x} ${y})"/><ellipse cx="${x-s*.3}" cy="${y-s*.25}" rx="${s*.35}" ry="${s*.2}" fill="#fff" opacity=".25"/>`;break;
+  case'leaf':o+=`<path d="M${x} ${y}q${s*.6} ${-s} ${s*1.4} 0q${-s*.8} ${s*.7} ${-s*1.4} 0z" fill="${c}" transform="rotate(${rot} ${x} ${y})"/>`;break;
+  case'strip':o+=`<rect x="${x-s}" y="${y-s/4}" width="${s*2}" height="${s/2+3}" rx="3" fill="${c}" transform="rotate(${rot} ${x} ${y})"/>`;break;
+  case'slice':o+=`<circle cx="${x}" cy="${y}" r="${s}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${s*.65}" fill="#fff" opacity=".35"/>`;break;
+  case'cube':o+=`<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" rx="2" fill="${c}" stroke="#e6e1d3" transform="rotate(${rot%40} ${x} ${y})"/>`;break;
+  case'ring':o+=`<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s*.7}" fill="none" stroke="${c}" stroke-width="3" transform="rotate(${rot} ${x} ${y})"/>`;break;
+  case'tree':o+=`<rect x="${x-2}" y="${y}" width="5" height="${s}" fill="#8fbf5a"/><circle cx="${x}" cy="${y}" r="${s*.6}" fill="${c}"/><circle cx="${x-s*.5}" cy="${y+2}" r="${s*.45}" fill="${c}"/><circle cx="${x+s*.5}" cy="${y+2}" r="${s*.45}" fill="${c}"/>`;break;
+  case'egg':o+=`<ellipse cx="${x}" cy="${y}" rx="${s}" ry="${s*.8}" fill="${c}"/><circle cx="${x+2}" cy="${y-1}" r="${s*.42}" fill="#f6b519"/><circle cx="${x-1}" cy="${y-4}" r="${s*.14}" fill="#fff" opacity=".7"/>`;break;
+  case'noodle':o+=`<path d="M${x-s} ${y}q${s/2} ${-s/2} ${s} 0t${s} 0" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" transform="rotate(${rot} ${x} ${y})"/>`;break;
+  case'pepper':{const px=cx-70+j*70,py=cy-5+(j%2)*12;o+=`<ellipse cx="${px}" cy="${py}" rx="34" ry="30" fill="${c}"/><ellipse cx="${px}" cy="${py-4}" rx="22" ry="17" fill="#f2c94c"/><ellipse cx="${px-12}" cy="${py+12}" rx="10" ry="6" fill="#fff" opacity=".25"/>`;break}
+  case'slab':o+=`<path d="M${cx-30} ${cy-30}q60 -22 100 8q-8 44 -88 46q-30 -24 -12 -54z" fill="${c}"/><path d="M${cx-10} ${cy-24}q30 22 10 48M${cx+20} ${cy-28}q30 22 10 48M${cx+48} ${cy-20}q20 18 6 40" stroke="#fbd1b6" stroke-width="4" fill="none"/>`;break;
+  case'stack':for(let k=0;k<5;k++)o+=`<ellipse cx="${cx}" cy="${cy+20-k*10}" rx="88" ry="46" fill="${k%2?'#e9b968':c}" stroke="#b9792d" stroke-width="1.5"/>`;o+=`<ellipse cx="${cx-20}" cy="${cy-25}" rx="40" ry="16" fill="#fff" opacity=".2"/>`;break;
+  case'pizza':o+=`<ellipse cx="${cx}" cy="${cy}" rx="122" ry="78" fill="#e9b765"/><ellipse cx="${cx}" cy="${cy}" rx="104" ry="64" fill="${c}"/>`;break;
+  case'schnitzel':o+=`<path d="M${cx-90} ${cy-10}q20 -50 100 -42q70 6 70 40q-10 46 -90 48q-90 0 -80 -46z" fill="${c}"/><path d="M${cx-90} ${cy-10}q20 -50 100 -42q70 6 70 40" fill="none" stroke="#b8792a" stroke-width="5" stroke-dasharray="3 7"/>`;for(let k=0;k<26;k++){const[a,b]=pt(.6);o+=`<circle cx="${a-25}" cy="${b-4}" r="2" fill="#a96a24"/>`}break;
+  case'burger':o+=`<ellipse cx="${cx-30}" cy="${cy+24}" rx="70" ry="22" fill="#c98a3e"/><ellipse cx="${cx-30}" cy="${cy+10}" rx="76" ry="16" fill="#6fae3f"/><ellipse cx="${cx-30}" cy="${cy+2}" rx="72" ry="18" fill="#5a3320"/><path d="M${cx-104} ${cy-4}l20 14l14 -12l18 12l16 -12l18 12l16 -12l18 12l20 -14z" fill="#f6c431"/><path d="M${cx-100} ${cy-8}q70 -90 140 0z" fill="${c}"/>`;for(let k=0;k<9;k++)o+=`<ellipse cx="${cx-80+k*12}" cy="${cy-32-(k%3)*8}" rx="2.5" ry="1.4" fill="#fbf1d4"/>`;break;
+  case'fries':o+=`<rect x="${cx+70+j*7}" y="${cy-40+(j%3)*6}" width="7" height="70" rx="2" fill="${c}" transform="rotate(${-14+j*4} ${cx+70} ${cy})"/>`;break;
+  case'loaf':o+=`<rect x="${cx-95}" y="${cy-50}" width="150" height="90" rx="26" fill="${c}"/><path d="M${cx-85} ${cy-40}q70 -30 130 0" stroke="#6b3c18" stroke-width="5" fill="none"/>`;for(let k=0;k<3;k++)o+=`<rect x="${cx+60+k*20}" y="${cy-30+k*6}" width="16" height="78" rx="6" fill="#d9a560" stroke="${c}" stroke-width="5"/>`;break;
+  case'swirl':o+=`<path d="M${cx-50} ${cy}q25 -30 50 0t50 0" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;break;
+  }}}
+ if(v!=='board')o+=`<ellipse cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}" fill="url(#l${r.id})"/>`;
+ return o+'</svg>'}
+
+window.IMG={"pizza": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg"}, "schnitzel": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Wiener-Schnitzel02.jpg"}, "knoblauchgarnelen": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Gambas_al_ajillo.jpg"}, "kichererbsencurry": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Chana_masala.jpg"}, "apfelstrudel": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Strudel.jpg"}, "tiramisu": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Tiramisu_-_Raffaele_Diomede.jpg"}, "lavakuchen": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Chocolate_lava_cake.jpg"}, "tkpizzaplus": {"author": "Quelle und Lizenz", "license": "", "page": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"}, "bolo": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/qits91IZv1o"}, "curry": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/IR6fuCDPfao"}, "omelett": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/M5IajiQxoeo"}, "linsen": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/2beCqCd8mAc"}, "chili": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/kwJhh14nUcs"}, "griech": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/xeTv9N2FjXA"}, "pfannk": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/bPx_jdPH8ac"}, "shak": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/UjIWavBt0gA"}, "kartsup": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/18YZ7zuQG4Q"}, "pfanne": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/PelTRZU0Ci0"}, "oats": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/LzrMzmVWhJw"}, "paprika": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/RpFBVB6l44Y"}, "tomsup": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/Qct8v6wdyRs"}, "burger": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/sc5sTPMrVfk"}, "friedrice": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/-4V4SjHPPDk"}, "bananenbrot": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/7RzeewJzFUI"}, "plov": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/zmm--Wl0mrU"}, "dolma": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/HDaLUYvHZ-k"}, "dusbere": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/gHgwI8X_fl8"}, "lule": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/1JSLIlFFvCY"}, "piti": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/tLe9zzISv-c"}, "dovga": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/rIxoNvlcg0o"}, "cigirtma": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/2T4Ye8UCrCY"}, "kloepse": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/CVNN8ZsNhB4"}, "maultaschen": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/OWwIqVpMeSM"}, "carbonara": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/b29Qdj7zc5g"}, "lasagne": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/flEUTTwGlJQ"}, "pilzrisotto": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/qrleIV6KkfI"}, "imambayildi": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/uHYOKEosqmk"}, "padthai": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/byTYXNHeVoU"}, "wokgemuese": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/grDcbeK2MRY"}, "seelachs": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/O3s4UnrUVUE"}, "gratin": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/wFCoNEWzYqA"}, "erbsensuppe": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/3hi4Ckm-0v0"}, "bratkartoffeln": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/9DEggBoY8CY"}, "currywurst": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/PJrRYKdAwlQ"}, "wraps": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/C7ESFm-638Q"}, "caesar": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/FK-UKNip0pE"}, "gnocchi": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/CMsycuFmx4Y"}, "kaiserschmarrn": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/i3wj0BuzxC8"}, "gruetze": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/1l9Xl2B627g"}, "kaesekuchen": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/_BBTqanOrBI"}, "schokomuffins": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/uzKyWtZIrYo"}, "schokomousse": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/RQ4TXxFaaZc"}, "pannacotta": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/eKEBV50VeZs"}, "bananeneis": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/8iZSbfJtmQs"}, "crumble": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/e3p5eGEVwf4"}, "paxlava": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/RorWhjgHcHw"}, "qogal": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/wG6qdXkULhI"}, "zitronenkuchen": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/Rhos_ejdrcM"}, "bratapfel": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/Z26_omm4NJo"}, "tkgemueseei": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/-4V4SjHPPDk"}, "tkspinatlachs": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/tL0CPgvRPy8"}, "tkpommesloaded": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/VPLQUtiQPV8"}, "tkbeerenbowl": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/NI8MeJiAN3I"}, "tkgarnelenpasta": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/ls_8yZKSqXE"}, "tkschmarrn": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/gKXrYZkbx2U"}, "tkkrokettenauf": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/la8l6y8_AHg"}, "tkerbsensuppe": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/1TgT-NS31tY"}, "tknuggetbowl": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/e7yjYr8GxN0"}, "tkgarnelencurry": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/JcJ5k21tiA0"}, "tkbeerentarte": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/cMhAZqjfE2w"}, "tkwokpfanne": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/wEBg_pYtynw"}, "tkpommestortilla": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/z4CQtd07u5k"}, "lachs": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/3ru16c1mSsU"}, "tkfischwrap": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/7O9lUwmU5mA"}, "menemen": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/K9oKpOebg84"}, "koefte": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/3lnsCAQm23U"}, "quarkbeeren": {"author": "Unsplash", "license": "Unsplash-Lizenz", "page": "https://unsplash.com/photos/LymX5D2sSWM"}, "spaetzle": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/25524076/"}, "qutab": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/39833402/"}, "kuku": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/25402351/"}, "gulasch": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/34822475/"}, "frikadellen": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/36958915/"}, "rouladen": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/6545671/"}, "soljanka": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/17302314/"}, "aglioolio": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/31637793/"}, "parfait": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/14864289/"}, "sekerbura": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/36905236/"}, "vanillepudding": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/14864289/"}, "tkbltaschen": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/37153389/"}, "tkerbsenpuffer": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/39853099/"}, "tkgnocchipfanne": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/18283713/"}, "tkroestiei": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/722223/"}, "tkspinatboerek": {"author": "Pexels", "license": "Pexels-Lizenz", "page": "https://www.pexels.com/photo/13062441/"}};
+/* Mein Kochbuch – iPhone-Brücke (vor pre.js). Ersetzt die Android-Schnittstelle KochbuchApp
+   durch Web-Technik: Fotos in IndexedDB, Sicherung per Teilen-Menü, Timer mit Ton. */
+(function(){
+const PK='kb_ios_photos';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(PK)||'[]')||[]}catch(e){return[]}};
+const lsSet=a=>{try{localStorage.setItem(PK,JSON.stringify([...new Set(a)]))}catch(e){}};
+const okId=id=>/^[A-Za-z0-9_-]{1,80}$/.test(String(id||''));
+const kb=()=>window.KB||{};
+
+/* ---------- IndexedDB für Fotos ---------- */
+let dbp=null;
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open('kochbuch',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbp}
+function tx(mode,fn){return db().then(d=>new Promise((res,rej)=>{const t=d.transaction('photos',mode),s=t.objectStore('photos');let out;
+ const r=fn(s);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error)}))}
+const idbGet=id=>tx('readonly',s=>s.get(id));
+const idbPut=(id,b)=>tx('readwrite',s=>s.put(b,id));
+const idbDel=id=>tx('readwrite',s=>s.delete(id));
+const idbKeys=()=>tx('readonly',s=>s.getAllKeys());
+const idbClear=()=>tx('readwrite',s=>s.clear());
+
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* Aufräumen: Fotos, die nicht mehr in der Liste stehen, löschen */
+setTimeout(()=>{idbKeys().then(ks=>{const keep=new Set(lsGet());for(const k of ks||[])if(!keep.has(k))idbDel(k).catch(()=>{})}).catch(()=>{})},4000);
+
+/* ---------- Eigene Fotos anzeigen: img/<id>.jpg -> Bild aus IndexedDB ---------- */
+const URLS={};
+const RX=/^img\/([A-Za-z0-9_-]+)\.jpg(\?|$)/;
+function fix(img){const s=img.getAttribute('src')||'';const m=RX.exec(s);if(!m)return;const id=m[1];
+ if(!lsGet().includes(id))return;
+ if(URLS[id]){img.src=URLS[id];return}
+ img.style.visibility='hidden';
+ idbGet(id).then(b=>{if(b){URLS[id]=URLS[id]||URL.createObjectURL(b);img.src=URLS[id]}img.style.visibility=''}).catch(()=>{img.style.visibility=''})}
+function scan(n){if(n.nodeType!==1)return;if(n.tagName==='IMG')fix(n);else n.querySelectorAll&&n.querySelectorAll('img').forEach(fix)}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes')fix(m.target);else m.addedNodes.forEach(scan)}})
+ .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+
+/* ---------- Foto aufnehmen / wählen ---------- */
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{try{const max=1800,w=im.naturalWidth,h=im.naturalHeight,f=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*f);c.height=Math.round(h*f);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.85)}catch(e){rej(e)}};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+function filePicker(accept,capture,cb){const i=document.createElement('input');i.type='file';if(accept)i.accept=accept;if(capture)i.setAttribute('capture',capture);
+ i.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(i);
+ i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.remove();if(f)cb(f)});i.click()}
+
+/* ---------- Dialog (gleiches Aussehen wie die App-Dialoge) ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pendingFile=null;
+function askShare(file){pendingFile=file;const old=document.getElementById('kbask');if(old)old.remove();
+ const w=document.createElement('div');w.id='kbask';
+ w.innerHTML=`<div class="kbbox"><p>Deine Sicherung ist fertig (${esc((file.size/1048576).toFixed(1).replace('.',','))} MB). Tippe auf „Sichern“ und wähle dann z. B. „In Dateien sichern“ (iCloud Drive) oder schick sie dir selbst.</p><div class="acts"><button class="btn" id="kbios_share">Sichern</button><button class="btn sec" id="kbno">Abbrechen</button></div></div>`;
+ document.body.appendChild(w)}
+function download(file){const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#kbios_share');if(!t)return;e.stopImmediatePropagation();e.preventDefault();
+ const f=pendingFile,w=document.getElementById('kbask');if(w)w.remove();if(!f)return;pendingFile=null;
+ if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Kochbuch-Sicherung'})
+  .then(()=>kb().exported&&kb().exported(true)).catch(err=>{if(err&&err.name==='AbortError')kb().exported&&kb().exported(false);else{download(f);kb().exported&&kb().exported(true)}})}
+ else{download(f);kb().exported&&kb().exported(true)}},true);
+
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
+function unb64(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:'image/jpeg'})}
+const pad=n=>String(n).padStart(2,'0');
+
+/* ---------- Timer mit Ton (auch bei Lautlos-Schalter) ---------- */
+let ac=null;const TM=new Map(),RING=new Set();let tick=null,beeper=null,autoStop=null;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+  const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}}
+function beep(){if(!ac)return;try{if(ac.state!=='running')ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,t);
+ for(let k=0;k<3;k++){g.gain.setValueAtTime(.35,t+k*.35);g.gain.setValueAtTime(0,t+k*.35+.2)}o.start(t);o.stop(t+1.1)}catch(e){}}
+function stopRing(){RING.clear();clearInterval(beeper);beeper=null;clearTimeout(autoStop)}
+function check(){const now=Date.now();for(const [id,t] of TM)if(t.end<=now){TM.delete(id);RING.add(id);
+  if(!beeper){beep();beeper=setInterval(beep,1500);clearTimeout(autoStop);autoStop=setTimeout(stopRing,60000)}
+  try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
+  kb().timerDone&&kb().timerDone(id)}
+ if(!TM.size){clearInterval(tick);tick=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ac&&ac.state!=='running')ac.resume().catch(()=>{});check()}});
+
+/* ---------- Die Schnittstelle, die die App-Erweiterung erwartet ---------- */
+window.KochbuchApp={
+ photos(){return JSON.stringify(lsGet())},
+ deletePhoto(id){lsSet(lsGet().filter(x=>x!==id));if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}idbDel(id).catch(()=>{})},
+ pickPhoto(id,mode){if(!okId(id))return;
+  filePicker('image/*',mode==='camera'?'environment':null,f=>{
+   shrink(f).then(b=>idbPut(id,b)).then(()=>{lsSet(lsGet().concat(id));if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}kb().photoDone&&kb().photoDone(id)})
+    .catch(()=>{kb().photoFailed&&kb().photoFailed('Foto konnte nicht geladen werden')})})},
+ exportBackup(storageJson){(async()=>{const photos={};
+   for(const id of lsGet()){try{const b=await idbGet(id);if(b)photos[id]=await b64(b)}catch(e){}}
+   const d=new Date(),created=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+   const json=JSON.stringify({app:'Mein Kochbuch',version:1,created,storage:storageJson,photos});
+   askShare(new File([json],`Kochbuch-Sicherung-${created.slice(0,10)}.json`,{type:'application/json'}))
+  })().catch(()=>kb().exported&&kb().exported(false))},
+ importBackup(){filePicker('',null,f=>{(async()=>{let o;try{o=JSON.parse(await f.text())}catch(e){throw new Error('bad')}
+   if(!o||o.app!=='Mein Kochbuch'||typeof o.storage!=='string')throw new Error('bad');
+   const st=JSON.parse(o.storage);if(!st||typeof st!=='object')throw new Error('bad');
+   const ids=[];await idbClear();
+   for(const id in (o.photos||{})){if(!okId(id))continue;try{await idbPut(id,unb64(o.photos[id]));ids.push(id)}catch(e){}}
+   st[PK]=JSON.stringify(ids);
+   kb().restore&&kb().restore(JSON.stringify(st))
+  })().catch(()=>kb().importFailed&&kb().importFailed('Die Datei ist keine gültige Kochbuch-Sicherung'))})},
+ startTimer(id,sec,label){audio();TM.set(id,{end:Date.now()+Math.max(1,sec)*1000,label});RING.delete(id);if(!tick)tick=setInterval(check,500)},
+ cancelTimer(id){TM.delete(id);RING.delete(id);if(!RING.size)stopRing()}
+};
+
+/* ---------- Offline-Modus ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+
+/* Mein Kochbuch App-Erweiterung (vor app2.js): eigene Änderungen, eigene Rezepte, eigene Fotos */
+(function(){
+ const ls=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+ const ED=ls('kochbuch_edits')||{},OWN=ls('kochbuch_own')||[];
+ window.KB_ORIG={};
+ for(const r of R){if(ED[r.id]){KB_ORIG[r.id]=JSON.parse(JSON.stringify(r));Object.assign(r,ED[r.id])}}
+ for(const o of OWN){if(o&&o.id&&!R.some(r=>r.id===o.id)){o.own=true;R.push(o)}}
+ // Zutaten-Keys aus eigenen Rezepten bekannt machen, damit Kühlschrank und Vorlieben sie kennen
+ const known=new Set(ING.map(x=>x[0]));
+ for(const r of R)for(const [k] of r.i)if(k&&!known.has(k)){known.add(k);ING.push([k,k.charAt(0).toUpperCase()+k.slice(1)])}
+ let photos=[];try{photos=window.KochbuchApp?JSON.parse(KochbuchApp.photos()):[]}catch(e){}
+ window.KB_PHOTOS=new Set(photos);window.IMG=window.IMG||{};
+ for(const id of photos)IMG[id]={author:'Eigenes Foto',page:'',license:'',own:true,orig:IMG[id]||null};
+})();
+
+{
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAME=Object.fromEntries(ING);
+let st={fav:[],like:[],dis:[],fridge:[],done:false,tab:'alle',shop:[],plan:{},por:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem('kochbuch1')||'{}'))}catch(e){}
+if(st.tab==='fav'){st.tab='alle';st.cat='fav'}if(!st.shop)st.shop=[];if(!st.plan)st.plan={};if(!st.por)st.por={};
+const save=()=>{try{localStorage.setItem('kochbuch1',JSON.stringify(st))}catch(e){}};
+const LIM={fat:[3,17.5,21],sat:[1.5,5,6],sug:[5,22.5,27],salt:[.3,1.5,1.8]};
+const LAB={fat:'Fett',sat:'Ges. Fett',sug:'Zucker',salt:'Salz'};
+function amp(r){const [g,kcal,pr,kh,sug,fat,sat,salt,fib]=r.n,v={fat,sat,sug,salt},o={};
+ for(const k in v){const p=v[k]/g*100,[a,b,c]=LIM[k];o[k]=p>b||(g>100&&v[k]>c)?'r':p>a?'y':'g'}
+ let sc=0;for(const k in o)sc+=o[k]==='r'?2:o[k]==='y'?1:0;if(kcal>700)sc++;if(fib>=6)sc--;
+ o.all=sc<=2?'g':sc<=4?'y':'r';return o}
+const ALL={g:'Leicht & gesund',y:'Ausgewogen',r:'Eher deftig'};
+const ings=r=>r.i.map(x=>x[0]).filter(k=>!STAPLE.has(k));
+const blocked=r=>ings(r).filter(k=>st.dis.includes(k));
+const BYN=Object.fromEntries(ING.map(([k,n])=>[n.toLowerCase(),k]));
+const norm=t=>{t=t.trim().toLowerCase();if(!t)return'';if(NAME[t])return t;if(BYN[t])return BYN[t];if(SYN[t])return SYN[t];
+ for(const [k] of ING)if(k.length>3&&(t.startsWith(k)||k.startsWith(t)&&t.length>3))return k;return t};
+const vis=(r,i)=>window.IMG&&IMG[r.id]?`<img src="img/${r.id}.jpg" alt="Foto: ${esc(r.t)}" loading="lazy" decoding="async">`:pic(r,i);
+const CATS=[['alle','Alle'],['fav','Favoriten'],['haupt','Hauptgerichte'],['Aserbaidschanisch','Aserbaidschanisch'],['Nachtisch','Nachtisch'],['TK-Kombi','TK-Kombis'],['Schnell','Schnell'],['Vegetarisch','Vegetarisch'],['Suppe','Suppen']];
+const inCat=(r,c)=>!c||c==='alle'||(c==='fav'?st.fav.includes(r.id):false)||c!=='fav'&&((c==='haupt'?!['Nachtisch','TK-Kombi','Frühstück','Süß'].includes(r.k):r.k===c||(c==='Nachtisch'&&r.k==='Süß')));
+const grp=r=>r.k==='Aserbaidschanisch'?r.k:['Nachtisch','Süß'].includes(r.k)?'Nachtisch':r.k==='TK-Kombi'?r.k:'haupt';
+const chef=q=>'https://www.chefkoch.de/rs/s0/'+encodeURIComponent(q)+'/Rezepte.html';
+function card(r,extra=''){const a=amp(r),f=st.fav.includes(r.id),idx=R.indexOf(r);
+ return `<article class="card" tabindex="0" data-id="${r.id}"><div class="pic">${vis(r,idx)}<div class="shade"></div>
+ <button class="heart ${f?'on':''}" data-fav="${r.id}" aria-label="${f?'Aus Favoriten entfernen':'Zu Favoriten'}"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></button>
+ <div class="ov">${extra||`<span class="badge ${a.all}">${ALL[a.all]}</span>`}<h3>${esc(r.t)}</h3><p class="meta">${r.min} Min · ${r.n[1]} kcal · ${esc(r.k)}</p></div></div>
+ <div class="cb"><div class="lights">${['fat','sat','sug','salt'].map(k=>`<span class="l ${a[k]}"><i></i>${LAB[k]}</span>`).join('')}</div></div></article>`}
+const newN=()=>st.seen?R.filter(r=>!st.seen.includes(r.id)).length:0;
+const visible=()=>R.filter(r=>!blocked(r).length);
+function vAlle(){const q=(st.q||'').toLowerCase(),only=st.green;
+ let list=visible().filter(r=>(!q||r.t.toLowerCase().includes(q)||r.i.some(x=>x[1].toLowerCase().includes(q)))&&(!only||amp(r).all==='g')&&inCat(r,st.cat));
+ const score=r=>(st.fav.includes(r.id)?10:0)+ings(r).filter(k=>st.like.includes(k)).length;
+ list.sort((a,b)=>score(b)-score(a));const hid=R.length-visible().length;
+ return `<div class="tools"><input id="q" type="search" placeholder="Rezept oder Zutat suchen" value="${esc(st.q||'')}" aria-label="Suchen"><button class="chip ${only?'on':''}" id="green">Nur gesunde</button></div>
+ <div class="cats">${CATS.map(([c,n])=>`<button class="chip ${(st.cat||'alle')===c?'on':''}" data-cat="${c}">${n}</button>`).join('')}</div>
+ ${newN()?`<button class="newb" data-tab="prefs">${newN()} neue Gerichte zum Abhaken, darunter Aserbaidschanisch, Nachtisch und TK-Kombis</button>`:''}
+ ${hid?`<p class="note">${hid} Rezept${hid>1?'e':''} ausgeblendet, weil Zutaten drin sind, die du nicht magst.</p>`:''}
+ <div class="grid">${list.map(r=>card(r)).join('')||'<p class="empty">Nichts gefunden.</p>'}</div>
+ ${q?`<p class="note"><a href="${chef(q)}" target="_blank" rel="noopener">„${esc(q)}“ bei Chefkoch suchen</a></p>`:''}`}
+function vKuehl(){const fr=st.fridge;
+ const res=visible().map(r=>{const need=ings(r),have=need.filter(k=>fr.includes(k));return{r,have,miss:need.filter(k=>!fr.includes(k)),p:have.length/need.length}})
+  .filter(x=>x.have.length).sort((a,b)=>b.p-a.p||a.miss.length-b.miss.length);
+ const quick=['ei','nudeln','reis','kartoffeln','hähnchen','hackfleisch','tomate','zwiebel','paprika','käse','milch','karotte'].filter(k=>!fr.includes(k));
+ return `<h2>Was hast du im Kühlschrank?</h2><form id="ff" class="tools"><input id="fi" list="dl" placeholder="z. B. Eier, Paprika, Reis" aria-label="Zutat eintippen" autocomplete="off"><button class="btn">Dazu</button></form>
+ <datalist id="dl">${ING.map(x=>`<option value="${esc(x[1])}">`).join('')}</datalist>
+ <div class="chips">${fr.map(k=>`<button class="chip on" data-rm="${esc(k)}">${esc(NAME[k]||k)} ✕</button>`).join('')}${fr.length?'<button class="chip ghost" id="clr">Alles leeren</button>':''}</div>
+ <p class="hint">Schnell dazu:</p><div class="chips">${quick.map(k=>`<button class="chip" data-add="${k}">+ ${NAME[k]}</button>`).join('')}</div>
+ <p class="hint">Salz, Öl, Zucker und Brühe zählen als immer da.</p>
+ ${fr.length?`<h2>${res.length?res.length+' passende Rezepte':'Noch nichts Passendes'}</h2>
+ ${res[0]?card(res[0].r,`<span class="badge da">${res[0].have.length} von ${res[0].have.length+res[0].miss.length} da</span>`):''}
+ <div style="margin-top:14px">${res.slice(1).map(x=>`<div class="frow" tabindex="0" data-open="${x.r.id}"><div class="th">${vis(x.r,R.indexOf(x.r))}</div><div><h3>${esc(x.r.t)}</h3><p><b>${x.have.length} von ${x.have.length+x.miss.length} da</b>${x.miss.length?' · Fehlt: '+x.miss.map(k=>esc(NAME[k]||k)).join(', '):''}</p></div></div>`).join('')}</div>
+ <p class="note"><a href="${chef(fr.map(k=>NAME[k]||k).join(' '))}" target="_blank" rel="noopener">Mehr Rezepte mit diesen Zutaten bei Chefkoch</a></p>`:'<p class="empty">Tipp: Tippe ein, was du da hast, und du siehst sofort, was du kochen kannst.</p>'}`}
+function vFav(){const l=R.filter(r=>st.fav.includes(r.id));
+ return `<h2>Deine Lieblingsessen</h2>${l.length?`<div class="grid">${l.map(r=>card(r)).join('')}</div>`:'<p class="empty">Noch keine Favoriten. Tippe auf das Herz bei einem Rezept.</p>'}`}
+function vPrefs(first){const ingRows=ING.filter(x=>!STAPLE.has(x[0])).map(([k,n])=>{const s=st.like.includes(k)?'l':st.dis.includes(k)?'d':'';
+ return `<div class="row"><span>${esc(n)}</span><div class="seg"><button data-pref="${k}" data-v="l" class="${s==='l'?'on l':''}" aria-label="${esc(n)} mag ich">Mag ich</button><button data-pref="${k}" data-v="d" class="${s==='d'?'on d':''}" aria-label="${esc(n)} mag ich nicht">Nein</button></div></div>`}).join('');
+ return `${first?'<div class="hello"><h2>Hallo Hasan!</h2><p>Bevor es losgeht: Hake an, was du gerne isst, und sag bei den Zutaten, was du magst und was nicht. Was du nicht magst, kommt nicht in deine Rezepte.</p></div>':''}
+ <h2>1. Was isst du gerne?</h2>${CATS.slice(2,6).map(([c,n])=>`<h3>${n}</h3><div class="pick">${R.filter(r=>grp(r)===c).map(r=>{const i=R.indexOf(r);return `<button class="pk ${st.fav.includes(r.id)?'on':''}" data-fav="${r.id}"><span class="mini">${vis(r,i)}</span><span>${esc(r.t)}</span>${st.seen&&!st.seen.includes(r.id)?'<em>neu</em>':''}<b aria-hidden="true">✓</b></button>`}).join('')}</div>`).join('')}
+ <h2>2. Welche Zutaten magst du?</h2><p class="hint">Nichts angetippt heißt: ist dir egal.</p><div class="rows">${ingRows}</div>
+ ${first?'<button class="btn big" id="go">Fertig, zeig mir Rezepte</button>':`<p class="note">Wird automatisch gespeichert. ${st.fav.length} Lieblingsessen, ${st.like.length} Zutaten magst du, ${st.dis.length} nicht.</p>`}`}
+
+const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'],DAYL={Mo:'Montag',Di:'Dienstag',Mi:'Mittwoch',Do:'Donnerstag',Fr:'Freitag',Sa:'Samstag',So:'Sonntag'};
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3};
+const fmtN=x=>{if(Math.abs(x-Math.round(x))<.05)return String(Math.round(x));const h=Math.round(x*2)/2;if(Math.abs(x-h)<.08)return(Math.floor(h)?Math.floor(h)+' ':'')+'½';return(Math.round(x*10)/10).toString().replace('.',',')};
+const scaleTxt=(t,f)=>{if(f===1)return t;return t.replace(/^(\d+(?:[.,]\d+)?)?\s*([½¼¾⅓])?(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?/,(m,n,fr,n2)=>{if(!n&&!fr)return m;let v=(n?parseFloat(n.replace(',','.')):0)+(fr?FR[fr]:0);let s=fmtN(v*f);if(n2)s+='–'+fmtN(parseFloat(n2.replace(',','.'))*f);return s+(m.endsWith(' ')?' ':'')})};
+const porOf=r=>st.por[r.id]||r.p;
+const toast=t=>{let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.remove(),2200)};
+function addShop(r){const f=porOf(r)/r.p;let n=0;for(const [k,t] of r.i){if(STAPLE.has(k)||st.fridge.includes(k))continue;const txt=scaleTxt(t,f);if(st.shop.some(x=>x.t===txt&&x.r===r.t))continue;st.shop.push({t:txt,k,r:r.t,d:false});n++}save();return n}
+function vPlan(){let wk=0,ws=0;const out=DAYS.map(d=>{const ids=st.plan[d]||[],rs=ids.map(id=>R.find(r=>r.id===id)).filter(Boolean);const kc=rs.reduce((s,r)=>s+r.n[1],0),su=rs.reduce((s,r)=>s+r.n[4],0),sa=rs.reduce((s,r)=>s+r.n[7],0);wk+=kc;ws+=su;
+ const cK=kc>2500?'r':kc>2000?'y':'g',cS=su>50?'r':su>25?'y':'g',cA=sa>6?'r':sa>4?'y':'g';
+ return `<section class="day"><h3>${DAYL[d]}<small>${rs.length?rs.length+' Gericht'+(rs.length>1?'e':''):'noch leer'}</small></h3>
+ ${rs.length?`<div class="dsum"><span class="${cK}">${kc} kcal</span><span class="${cS}">${String(su).replace('.',',')} g Zucker</span><span class="${cA}">${String(Math.round(sa*10)/10).replace('.',',')} g Salz</span></div>`:''}
+ ${rs.map((r,i)=>`<div class="pr"><div class="th">${vis(r,R.indexOf(r))}</div><p data-open="${r.id}" tabindex="0">${esc(r.t)}</p><button data-unplan="${d}:${i}" aria-label="${esc(r.t)} aus ${DAYL[d]} entfernen">✕</button></div>`).join('')}</section>`}).join('');
+ const any=Object.values(st.plan).some(l=>l&&l.length);
+ return `<h2>Wochenplan</h2><p class="hint">Rezept öffnen und „Zum Wochenplan“ tippen. Pro Tag siehst du die Summe der geplanten Gerichte (Portion). Richtwerte pro Tag: etwa 2000–2500 kcal, möglichst unter 25 g freiem Zucker (WHO), höchstens 6 g Salz.</p>
+ ${any?`<div class="dsum"><span>Woche: ${wk} kcal</span><span>${String(ws).replace('.',',')} g Zucker</span></div>`:''}${out}
+ ${any?`<div class="acts"><button class="btn" id="planshop">Fehlende Zutaten der Woche auf die Einkaufsliste</button><button class="btn sec" id="planclr">Wochenplan leeren</button></div>`:''}`}
+function vShop(){const l=st.shop,open=l.filter(x=>!x.d).length;
+ return `<h2>Einkaufsliste</h2><form id="sf" class="tools"><input id="si" placeholder="Eigenen Eintrag hinzufügen" aria-label="Eintrag hinzufügen" autocomplete="off"><button class="btn">Dazu</button></form>
+ ${l.length?`<p class="hint">${open} offen · ${l.length-open} erledigt</p><ul class="shop">${l.map((x,i)=>`<li class="${x.d?'done':''}"><label><input type="checkbox" data-chk="${i}" ${x.d?'checked':''}><span>${esc(x.t)}${x.r?`<small>${esc(x.r)}</small>`:''}</span></label><button data-del="${i}" aria-label="${esc(x.t)} löschen">✕</button></li>`).join('')}</ul>
+ <div class="acts"><button class="btn" id="shopcopy">Liste kopieren</button><button class="btn sec" id="shopdone">Erledigte löschen</button><button class="btn sec" id="shopfridge">Erledigte in den Kühlschrank</button><button class="btn sec" id="shopclr">Alles löschen</button></div>`
+ :'<p class="empty">Noch leer. Öffne ein Rezept und tippe auf „Fehlende Zutaten auf die Einkaufsliste“.</p>'}`}
+function render(){const v=$('#view'),first=!st.done;document.body.classList.toggle('ob',first);
+ const y=scrollY;v.innerHTML=first?vPrefs(true):{alle:vAlle,kuehl:vKuehl,fav:vFav,plan:vPlan,shop:vShop,prefs:()=>vPrefs(false)}[st.tab]();
+ if(!first&&st.tab==='prefs'){st.seen=R.map(r=>r.id);save()}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===st.tab?'page':'false'));return y}
+function rerender(keepFocus){const id=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;const y=render();scrollTo(0,y);
+ if(keepFocus&&id&&$('#'+id)){const e=$('#'+id);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
+function detail(id){const r=R.find(x=>x.id===id),a=amp(r),[g,kcal,pr,kh,sug,fat,sat,salt,fib]=r.n,f1=x=>String(x).replace('.',',');
+ const bar=(k,n,val)=>{const p=val/g*100,w=Math.min(100,Math.max(4,p/LIM[k][1]*100));return `<div class="bar"><span>${n}</span><span class="t"><i style="width:${w.toFixed(0)}%;background:var(--${a[k]})"></i></span><span class="v"><span class="lv ${a[k]}">${{g:'niedrig',y:'mittel',r:'hoch'}[a[k]]}</span><small>${f1(val)} g · ${f1(p.toFixed(1))} g/100 g</small></span></div>`};
+ $('#det').innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(r.t)}"><div class="pic big">${vis(r,R.indexOf(r))}<div class="shade"></div><button class="x" id="close" aria-label="Schließen">✕</button>
+ <div class="ov"><span class="badge ${a.all}">${ALL[a.all]}</span><h2>${esc(r.t)}</h2><p class="meta">${r.min} Minuten · Rezept für ${r.p} Portion${r.p>1?'en':''} · ${esc(r.k)}</p></div></div>
+ <div class="db"><h3>Nährwerte pro Portion (${g} g)</h3>
+ <div class="kv"><div><b>${kcal}</b><span>kcal</span></div><div><b>${f1(pr)} g</b><span>Eiweiß</span></div><div><b>${f1(kh)} g</b><span>Kohlenhydrate</span></div><div><b>${f1(fib)} g</b><span>Ballaststoffe</span></div></div>
+ ${bar('fat','Fett',fat)}${bar('sat','Ges. Fett',sat)}${bar('sug','Zucker',sug)}${bar('salt','Salz',salt)}
+ <p class="hint">Geschätzte Richtwerte. Ampel nach den britischen Grenzwerten pro 100 g; ein voller Balken bedeutet „ab hier hoch“.</p>
+ <h3>Zutaten</h3><div class="port" role="group" aria-label="Personen"><span>Für</span>${[...new Set([1,2,4,6,r.p])].sort((x,y)=>x-y).map(n=>`<button class="chip ${porOf(r)===n?'on':''}" data-por="${r.id}:${n}">${n} ${n>1?'Personen':'Person'}</button>`).join('')}</div>
+ <ul class="ing">${r.i.map(([k,t])=>`<li class="${st.fridge.includes(k)||STAPLE.has(k)?'have':''} ${st.dis.includes(k)?'dis':''}">${esc(scaleTxt(t,porOf(r)/r.p))}</li>`).join('')}</ul>
+ <div class="acts"><button class="btn" data-shopadd="${r.id}">Fehlende Zutaten auf die Einkaufsliste</button><button class="btn sec" id="planpick">Zum Wochenplan</button><div class="days" id="days" hidden>${DAYS.map(d=>`<button class="chip" data-plan="${r.id}:${d}">${d}</button>`).join('')}</div></div>
+ <h3>Zubereitung</h3><ol class="steps">${r.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ ${window.IMG&&IMG[r.id]?`<p class="hint">Foto: <a href="${esc(IMG[r.id].page)}" target="_blank" rel="noopener">${esc(IMG[r.id].author)}</a>${IMG[r.id].license?', '+esc(IMG[r.id].license):''}, via ${{'Unsplash-Lizenz':'Unsplash','Pexels-Lizenz':'Pexels'}[IMG[r.id].license]||'Wikimedia Commons'}. Das Foto zeigt das Gericht, nicht unbedingt genau diese Zubereitung.</p>`:''}
+ <a class="btn big" href="${chef(r.t)}" target="_blank" rel="noopener">Mehr Varianten mit Fotos bei Chefkoch</a></div></div>`;
+ $('#det').hidden=false;document.body.style.overflow='hidden';$('#close').focus()}
+const closeDet=()=>{$('#det').hidden=true;$('#det').innerHTML='';document.body.style.overflow=''};
+document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.chk!==undefined){st.shop[+e.target.dataset.chk].d=e.target.checked;save();rerender();return}
+ const t=e.target.closest('button,article,.frow,[data-open],.sheet,#det');if(!t)return;
+ if(t.id==='det'){closeDet();return}
+ if(t.id==='close'){closeDet();return}
+ if(t.dataset.fav){const i=st.fav.indexOf(t.dataset.fav);i<0?st.fav.push(t.dataset.fav):st.fav.splice(i,1);save();rerender();return}
+ if(t.dataset.pref){const k=t.dataset.pref,v=t.dataset.v;const wasL=st.like.includes(k),wasD=st.dis.includes(k);st.like=st.like.filter(x=>x!==k);st.dis=st.dis.filter(x=>x!==k);if(v==='l'&&!wasL)st.like.push(k);if(v==='d'&&!wasD)st.dis.push(k);save();rerender();return}
+ if(t.dataset.tab){st.tab=t.dataset.tab;save();render();scrollTo(0,0);return}
+ if(t.dataset.por){const [id,n]=t.dataset.por.split(':');st.por[id]=+n;save();const sc=$('#det').scrollTop;detail(id);$('#det').scrollTop=sc;return}
+ if(t.dataset.shopadd){const r=R.find(x=>x.id===t.dataset.shopadd),n=addShop(r);toast(n?n+' Zutat'+(n>1?'en':'')+' auf der Einkaufsliste':'Du hast schon alles da');return}
+ if(t.id==='planpick'){const d=$('#days');d.hidden=!d.hidden;return}
+ if(t.dataset.plan){const [id,d]=t.dataset.plan.split(':');(st.plan[d]=st.plan[d]||[]).push(id);save();toast('Für '+DAYL[d]+' eingeplant');$('#days').hidden=true;return}
+ if(t.dataset.unplan){const [d,i]=t.dataset.unplan.split(':');st.plan[d].splice(+i,1);save();rerender();return}
+ if(t.id==='planclr'){st.plan={};save();rerender();return}
+ if(t.id==='planshop'){let n=0;for(const d of DAYS)for(const id of st.plan[d]||[])n+=addShop(R.find(r=>r.id===id));toast(n+' Zutaten auf der Einkaufsliste');return}
+ if(t.dataset.del){st.shop.splice(+t.dataset.del,1);save();rerender();return}
+ if(t.id==='shopdone'){st.shop=st.shop.filter(x=>!x.d);save();rerender();return}
+ if(t.id==='shopclr'){st.shop=[];save();rerender();return}
+ if(t.id==='shopfridge'){for(const x of st.shop)if(x.d&&x.k&&!st.fridge.includes(x.k))st.fridge.push(x.k);st.shop=st.shop.filter(x=>!x.d);save();toast('Im Kühlschrank vermerkt');rerender();return}
+ if(t.id==='shopcopy'){const txt=st.shop.filter(x=>!x.d).map(x=>'- '+x.t).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('Kopiert, z. B. in WhatsApp einfügen')).catch(()=>toast('Kopieren nicht möglich'));return}
+ if(t.dataset.cat){st.cat=t.dataset.cat;save();rerender();return}
+ if(t.dataset.add){if(!st.fridge.includes(t.dataset.add))st.fridge.push(t.dataset.add);save();rerender();return}
+ if(t.dataset.rm){st.fridge=st.fridge.filter(x=>x!==t.dataset.rm);save();rerender();return}
+ if(t.id==='clr'){st.fridge=[];save();rerender();return}
+ if(t.id==='green'){st.green=!st.green;save();rerender();return}
+ if(t.id==='go'){st.done=true;st.seen=R.map(r=>r.id);st.tab='alle';save();render();scrollTo(0,0);return}
+ if(t.tagName==='ARTICLE')detail(t.dataset.id);else if(t.dataset.open)detail(t.dataset.open)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#det').hidden)closeDet();if(e.key==='Enter'&&e.target.classList&&(e.target.classList.contains('card')||e.target.dataset.open))detail(e.target.dataset.id||e.target.dataset.open)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;rerender(true)}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){const v=$('#si').value.trim();if(v){st.shop.push({t:v,d:false});save();rerender();$('#si').focus()}return}if(e.target.id!=='ff')return;const v=$('#fi').value;v.split(/[,;]+/).map(norm).filter(Boolean).forEach(k=>{if(!st.fridge.includes(k))st.fridge.push(k)});save();rerender();const f=$('#fi');f&&f.focus()});
+if(st.done&&!st.seen)st.seen=['bolo','curry','omelett','linsen','lachs','chili','griech','pfannk','shak','kartsup','pfanne','pizza','schnitzel','oats','paprika','spaetzle','tomsup','burger','friedrice','bananenbrot'];save();render();
+}
+
+/* Mein Kochbuch App-Erweiterung (nach app2.js): Bearbeiten, Fotos, Sicherung */
+(function(){
+const A=window.KochbuchApp||null;
+const q=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const NAME=Object.fromEntries(ING);
+const toast=t=>{let e=q('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.remove(),2600)};
+const reloadTo=id=>{if(id)sessionStorage.setItem('kb_open',id);location.reload()};
+const curId=()=>{const b=q('#det [data-shopadd]');return b&&!q('#det').hidden?b.dataset.shopadd:null};
+
+/* Zutat-Zeile -> Zutaten-Key (für Kühlschrank-Abgleich) */
+const PAIRS=[];for(const [k,n] of ING){PAIRS.push([k,k]);PAIRS.push([n.toLowerCase(),k])}for(const s in SYN)PAIRS.push([s,SYN[s]]);
+PAIRS.sort((a,b)=>b[0].length-a[0].length);
+const STAP={salz:['salz','pfeffer','gewürz','paprikapulver','oregano','zimt','muskat','kreuzkümmel'],öl:['öl','olivenöl','rapsöl'],zucker:['zucker'],brühe:['brühe']};
+function keyOf(line){const t=line.toLowerCase();
+ for(const [w,k] of PAIRS)if(w.length>2&&new RegExp('(^|[^a-zäöüß])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t))return k;
+ for(const k in STAP)if(STAP[k].some(w=>t.includes(w)))return k;
+ const words=t.replace(/[^a-zäöüß ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!['und','oder','etwas','eine','einer','prise','stück','zehe','zehen','dose','glas','bund','tasse','pck','packung','frisch','frische','gehackt'].includes(w));
+ return words.length?words[words.length-1]:'zutat'}
+
+/* ---------- Editor ---------- */
+const CATL=[...new Set(R.map(r=>r.k))].sort();
+const NLAB=['Portion (g)','kcal','Eiweiß g','Kohlenhydrate g','Zucker g','Fett g','Ges. Fett g','Salz g','Ballaststoffe g'];
+function editor(id){
+ const r=id?R.find(x=>x.id===id):{id:'',t:'',min:30,p:2,k:'Eigenes',i:[],s:[],n:[400,550,25,55,8,22,7,1.5,5],own:true};
+ const own=!!r.own,edited=!!(window.KB_ORIG&&KB_ORIG[id]);
+ const hasPh=id&&KB_PHOTOS.has(id);
+ const w=document.createElement('div');w.id='kbedit';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+ w.innerHTML=`<div class="kbw"><div class="kbh"><button class="btn sec" id="kbcancel">Abbrechen</button><b>${id?'Rezept bearbeiten':'Neues Rezept'}</b><button class="btn" id="kbsave">Speichern</button></div>
+ ${id&&A?`<div class="kbph"><div class="th">${(window.IMG&&IMG[id])?`<img src="img/${id}.jpg?v=${Date.now()}" alt="">`:'<span>Kein Foto</span>'}</div><div class="kbpb">
+  <button class="btn sec" data-kbpick="camera">📷 Foto aufnehmen</button><button class="btn sec" data-kbpick="gallery">🖼 Aus Galerie</button>
+  ${hasPh?`<button class="btn sec" id="kbphdel">${own?'Foto entfernen':'Originalfoto zurück'}</button>`:''}</div></div>`:''}
+ ${!id&&A?'<p class="hint">Ein Foto kannst du nach dem Speichern hinzufügen.</p>':''}
+ <label>Name<input id="kb_t" value="${esc(r.t)}" placeholder="z. B. Omas Linsensuppe"></label>
+ <div class="kb3"><label>Minuten<input id="kb_min" type="number" inputmode="numeric" min="1" value="${r.min}"></label>
+ <label>Portionen<input id="kb_p" type="number" inputmode="numeric" min="1" value="${r.p}"></label>
+ <label>Kategorie<input id="kb_k" list="kbcats" value="${esc(r.k)}"></label></div>
+ <datalist id="kbcats">${CATL.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+ <p class="hint">Kategorien mit eigenem Filter: Aserbaidschanisch, Nachtisch, TK-Kombi, Schnell, Vegetarisch, Suppe.</p>
+ <label>Zutaten <small>eine pro Zeile, Menge vorne (z. B. „200 g Reis“)</small><textarea id="kb_i" rows="9">${esc(r.i.map(x=>x[1]).join('\n'))}</textarea></label>
+ <label>Zubereitung <small>ein Schritt pro Zeile</small><textarea id="kb_s" rows="8">${esc(r.s.join('\n'))}</textarea></label>
+ <label>Meine Notizen <small>Tipps, was du anders machst …</small><textarea id="kb_note" rows="4">${esc(r.note||'')}</textarea></label>
+ <details ${id?'':'open'}><summary>Nährwerte pro Portion${id?'':' (Schätzwerte, bitte anpassen)'}</summary><div class="kbn">${NLAB.map((l,i)=>`<label>${l}<input data-kbn="${i}" type="number" inputmode="decimal" step="any" min="0" value="${r.n[i]}"></label>`).join('')}</div></details>
+ <div class="acts">${edited?'<button class="btn sec" id="kbreset">Original wiederherstellen</button>':''}${own&&id?'<button class="btn sec kbdanger" id="kbdel">Rezept löschen</button>':''}</div></div>`;
+ w.dataset.id=id||'';document.body.appendChild(w);document.body.style.overflow='hidden';w.querySelector(id?'#kb_t':'#kb_t').focus({preventScroll:true});
+}
+function closeEditor(){const w=q('#kbedit');if(w)w.remove();if(q('#det').hidden)document.body.style.overflow=''}
+function readForm(){
+ const v=s=>q(s).value.trim(),lines=s=>q(s).value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const n=[...document.querySelectorAll('[data-kbn]')].map(e=>Math.max(0,parseFloat(String(e.value).replace(',','.'))||0));
+ if(!n[0])n[0]=400;
+ return {t:v('#kb_t'),min:Math.max(1,parseInt(v('#kb_min'))||30),p:Math.max(1,parseInt(v('#kb_p'))||2),k:v('#kb_k')||'Eigenes',i:lines('#kb_i'),s:lines('#kb_s'),note:q('#kb_note').value.trim(),n}}
+function saveEditor(){
+ const w=q('#kbedit'),id=w.dataset.id,f=readForm();
+ if(!f.t){toast('Bitte gib dem Rezept einen Namen');q('#kb_t').focus();return}
+ if(!f.i.length){toast('Bitte mindestens eine Zutat eintragen');q('#kb_i').focus();return}
+ const r=id?R.find(x=>x.id===id):null,old=r?Object.fromEntries(r.i.map(([k,t])=>[t,k])):{};
+ f.i=f.i.map(t=>[old[t]||keyOf(t),t]);
+ if(r&&r.own||!id){const own=ls('kochbuch_own')||[];const nid=id||('own'+Date.now().toString(36));
+  const rec=Object.assign({id:nid,q:''},f);const ix=own.findIndex(x=>x.id===nid);ix<0?own.push(rec):own[ix]=rec;put('kochbuch_own',own);
+  if(!id){const st=ls('kochbuch1')||{};st.seen=(st.seen||[]).concat(nid);put('kochbuch1',st)}
+  toast('Gespeichert');reloadTo(nid);return}
+ const ed=ls('kochbuch_edits')||{};ed[id]=f;put('kochbuch_edits',ed);toast('Gespeichert');reloadTo(id)}
+
+/* ---------- Detailansicht ergänzen ---------- */
+function decorate(){const id=curId();if(!id)return;const d=q('#det');if(d.querySelector('.kbtools'))return;
+ const r=R.find(x=>x.id===id);if(!r)return;
+ const tools=document.createElement('div');tools.className='kbtools';
+ tools.innerHTML=`<button class="chip" id="kbedit_open">✎ Bearbeiten</button>${A?'<button class="chip" id="kbphoto_open">📷 Eigenes Foto</button>':''}${r.own?'<span class="kbtag">Eigenes Rezept</span>':KB_ORIG[id]?'<span class="kbtag">Von dir angepasst</span>':''}`;
+ const db=d.querySelector('.db');db.insertBefore(tools,db.firstChild);
+ if(r.note){const h=[...d.querySelectorAll('.db h3')].find(h=>h.textContent==='Zubereitung');const n=document.createElement('div');n.className='kbnote';n.innerHTML=`<h3>Meine Notizen</h3><p>${esc(r.note).replace(/\n/g,'<br>')}</p>`;h?h.parentNode.insertBefore(n,h):db.appendChild(n)}
+ if(window.IMG&&IMG[id]&&IMG[id].own){d.querySelectorAll('.db p.hint').forEach(p=>{if(p.textContent.startsWith('Foto:'))p.textContent='Foto: dein eigenes Foto.'})}
+ if(r.own){const a=d.querySelector('a.btn.big[href*="chefkoch"]');if(a)a.remove()}
+}
+new MutationObserver(decorate).observe(q('#det'),{childList:true});
+
+/* ---------- Vorlieben: Sicherung + eigene Rezepte ---------- */
+function prefsExtra(){const v=q('#view'),cur=q('nav button[aria-current="page"]');
+ if(!cur||cur.dataset.tab!=='prefs'||document.body.classList.contains('ob')||v.querySelector('.kbbackup'))return;
+ const own=R.filter(r=>r.own).length,ed=Object.keys(KB_ORIG).length,ph=KB_PHOTOS.size;
+ const s=document.createElement('section');s.className='kbbackup';
+ s.innerHTML=`<h2>3. Eigene Rezepte & Sicherung</h2>
+ <p class="hint">${own} eigene${own===1?'s Rezept':' Rezepte'} · ${ed} angepasste${ed===1?'s Rezept':' Rezepte'} · ${ph} eigene${ph===1?'s Foto':' Fotos'}</p>
+ <div class="acts"><button class="btn" id="kbnew">+ Eigenes Rezept anlegen</button>
+ ${A?`<button class="btn sec" id="kbexport">Sicherung speichern (Datei)</button><button class="btn sec" id="kbimport">Sicherung einspielen</button>`:''}</div>
+ ${A?'<p class="hint">Die Sicherung enthält alles: Favoriten, Vorlieben, Kühlschrank, Einkaufsliste, Wochenplan, deine Rezept-Änderungen, eigenen Rezepte und Fotos. Speichere sie z. B. in iCloud Drive („In Dateien sichern“) oder schick sie dir selbst, dann geht auch bei einem Handywechsel nichts verloren.</p>':''}`;
+ v.appendChild(s)}
+new MutationObserver(prefsExtra).observe(q('#view'),{childList:true});
+
+/* Rezepte-Ansicht: Knopf für eigenes Rezept */
+function alleExtra(){const cats=q('#view .cats');if(!cats||q('#kbnew2'))return;const b=document.createElement('button');b.className='chip kbnewchip';b.id='kbnew2';b.textContent='+ Eigenes Rezept';cats.appendChild(b)}
+new MutationObserver(alleExtra).observe(q('#view'),{childList:true});
+
+/* ---------- Bestätigungsdialog ohne Browser-Popup ---------- */
+function ask(text,yes,cb){const w=document.createElement('div');w.id='kbask';w.innerHTML=`<div class="kbbox"><p>${esc(text)}</p><div class="acts"><button class="btn" id="kbyes">${esc(yes)}</button><button class="btn sec" id="kbno">Abbrechen</button></div></div>`;
+ document.body.appendChild(w);w._cb=cb}
+
+/* ---------- Klicks ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-kbpick]');if(!t)return;const id=t.id;
+ const stop=()=>{e.stopImmediatePropagation();e.preventDefault()};
+ if(id==='kbedit_open'){stop();editor(curId());return}
+ if(id==='kbphoto_open'){stop();editor(curId());return}
+ if(id==='kbnew'||id==='kbnew2'){stop();editor(null);return}
+ if(id==='kbcancel'){stop();closeEditor();return}
+ if(id==='kbsave'){stop();saveEditor();return}
+ if(t.dataset.kbpick){stop();const rid=q('#kbedit').dataset.id;A.pickPhoto(rid,t.dataset.kbpick);return}
+ if(id==='kbphdel'){stop();const rid=q('#kbedit').dataset.id;A.deletePhoto(rid);reloadTo(rid);return}
+ if(id==='kbreset'){stop();const rid=q('#kbedit').dataset.id;ask('Deine Änderungen an diesem Rezept verwerfen und das Original wiederherstellen?','Ja, Original',()=>{const ed=ls('kochbuch_edits')||{};delete ed[rid];put('kochbuch_edits',ed);reloadTo(rid)});return}
+ if(id==='kbdel'){stop();const rid=q('#kbedit').dataset.id;ask('Dieses eigene Rezept endgültig löschen?','Ja, löschen',()=>{put('kochbuch_own',(ls('kochbuch_own')||[]).filter(x=>x.id!==rid));if(A)A.deletePhoto(rid);sessionStorage.removeItem('kb_open');location.reload()});return}
+ if(id==='kbyes'){stop();const w=q('#kbask'),cb=w._cb;w.remove();cb&&cb();return}
+ if(id==='kbno'){stop();q('#kbask').remove();return}
+ if(id==='kbexport'){stop();const all={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);all[k]=localStorage.getItem(k)}A.exportBackup(JSON.stringify(all));return}
+ if(id==='kbimport'){stop();ask('Eine Sicherung einspielen? Dein jetziger Stand wird dabei durch den Stand aus der Datei ersetzt.','Datei auswählen',()=>A.importBackup());return}
+},true);
+
+/* ---------- Rückrufe aus der App ---------- */
+window.KB={
+ photoDone(id){toast('Foto gespeichert');reloadTo(id)},
+ photoFailed(msg){toast(msg||'Foto konnte nicht geladen werden')},
+ exported(ok){toast(ok?'Sicherung gespeichert':'Sicherung nicht gespeichert')},
+ restore(json){try{const all=JSON.parse(json);localStorage.clear();for(const k in all)localStorage.setItem(k,all[k]);sessionStorage.removeItem('kb_open');toast('Sicherung eingespielt');setTimeout(()=>location.reload(),600)}catch(e){toast('Die Datei ist keine gültige Sicherung')}},
+ importFailed(msg){toast(msg||'Die Datei ist keine gültige Sicherung')},
+ back(){if(q('#kbask')){q('#kbask').remove();return 1}if(q('#kbedit')){closeEditor();return 1}if(!q('#det').hidden){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return 1}return 0}
+};
+
+/* Nach dem Neuladen das zuletzt offene Rezept wieder öffnen */
+const reopen=sessionStorage.getItem('kb_open');if(reopen){sessionStorage.removeItem('kb_open');if(R.some(r=>r.id===reopen)){const s=document.createElement('span');s.dataset.open=reopen;s.hidden=true;document.body.appendChild(s);s.click();s.remove()}}
+prefsExtra();alleExtra();
+})();
+
+/* Mein Kochbuch App-Erweiterung: Kochmodus (große Schritte, Bildschirm an, Timer) */
+(function(){
+const A=window.KochbuchApp||null;
+const q=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{let e=q('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;clearTimeout(e._t);e._t=setTimeout(()=>e.remove(),2600)};
+const TRE=/(\d+(?:[,.]\d+)?)(?:\s*(?:[–-]|bis)\s*(\d+(?:[,.]\d+)?))?\s*(Minuten|Minute|Min\.?|Stunden|Stunde|Std\.?|Sekunden|Sek\.?)(?![a-zäöü])/gi;
+const unitSec=u=>/^st/i.test(u)?3600:/^se/i.test(u)?1:60;
+const num=s=>parseFloat(String(s).replace(',','.'));
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const lab=sec=>sec%3600===0?sec/3600+' Std':sec>=60&&sec%60===0?sec/60+' Min':Math.round(sec/60*10)/10+' Min';
+function timersIn(text){const out=[];let m;TRE.lastIndex=0;while((m=TRE.exec(text))){const sec=Math.round(num(m[1])*unitSec(m[3]));if(sec>=10&&sec<=12*3600)out.push({sec,txt:m[0]});if(m[2]){const s2=Math.round(num(m[2])*unitSec(m[3]));if(s2>sec&&s2<=12*3600)out.push({sec:s2,txt:m[0]})}}return out}
+function stepHtml(text){TRE.lastIndex=0;return esc(text).replace(TRE,(m)=>`<b class="cktime">${m}</b>`)}
+
+let C=null; // {r,i,ings,showIng}
+const T=new Map(); let tid=0,tick=null;
+function open(id){const r=R.find(x=>x.id===id);if(!r||!r.s.length)return;
+ const ings=[...document.querySelectorAll('#det ul.ing li')].map(li=>li.textContent);
+ C={r,i:0,ings:ings.length?ings:r.i.map(x=>x[1]),showIng:false};
+ const w=document.createElement('div');w.id='kbcook';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Kochmodus '+r.t);document.body.appendChild(w);
+ if(A&&A.keepScreenOn)A.keepScreenOn(true);else if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>C&&(C.lock=l)).catch(()=>{});
+ draw();
+ let x0=null,y0=null;w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ w.addEventListener('touchend',e=>{if(x0==null||C.showIng)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
+}
+function go(d){const n=C.i+d;if(n<0||n>=C.r.s.length)return;C.i=n;draw();const s=q('.ckstep');if(s){s.classList.add(d>0?'inR':'inL')}}
+function draw(){const w=q('#kbcook');if(!w||!C)return;const {r,i}=C,N=r.s.length,last=i===N-1;
+ const tm=timersIn(r.s[i]);
+ w.innerHTML=`<div class="ckbar"><button class="ckx" id="ckclose" aria-label="Kochmodus beenden">✕</button><div class="ckt"><b>${esc(r.t)}</b><span>Schritt ${i+1} von ${N}</span></div><button class="chip ${C.showIng?'on':''}" id="ckings">Zutaten</button></div>
+ <div class="ckprog">${r.s.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
+ <div id="cktimers"></div>
+ ${C.showIng?`<div class="ckings"><h2>Zutaten</h2><ul>${C.ings.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><button class="btn big" id="ckings2">Zurück zum Schritt</button></div>`:
+ `<div class="ckstep" aria-live="polite"><p>${stepHtml(r.s[i])}</p>
+ ${tm.length?`<div class="cktm">${tm.map(t=>`<button class="btn" data-cktimer="${t.sec}">⏱ ${lab(t.sec)} Timer starten</button>`).join('')}</div>`:''}
+ <button class="chip ckown" id="ckowntimer">⏱ Eigener Timer</button></div>`}
+ <div class="cknav"><button class="btn sec" id="ckprev" ${i?'':'disabled'}>‹ Zurück</button>${last?'<button class="btn" id="ckdone">Fertig 🎉</button>':'<button class="btn" id="cknext">Weiter ›</button>'}</div>`;
+ drawTimers()}
+function drawTimers(){const box=q('#cktimers');if(!box)return;const now=Date.now();
+ box.innerHTML=[...T.values()].map(t=>{const left=(t.end-now)/1000,done=left<=0;return `<div class="cktimer ${done?'ring':''}"><span>${esc(t.label)}</span><b>${done?'Fertig!':fmt(left)}</b>${done?`<button class="btn" data-ckstop="${t.id}">Stopp</button>`:`<button class="chip" data-ckplus="${t.id}">+1 Min</button><button class="chip" data-ckcancel="${t.id}" aria-label="Timer abbrechen">✕</button>`}</div>`}).join('')}
+function startTimer(sec,label){const id=++tid;const t={id,sec,label,end:Date.now()+sec*1000};T.set(id,t);
+ if(A&&A.startTimer)A.startTimer(id,sec,label);
+ if(!tick)tick=setInterval(()=>{const now=Date.now();for(const t of T.values())if(!t.fired&&t.end<=now){t.fired=true;if(!(A&&A.startTimer))beep(t)}if(!T.size){clearInterval(tick);tick=null}drawTimers()},500);
+ drawTimers();toast('Timer läuft: '+lab(sec))}
+function cancelTimer(id,silent){const t=T.get(id);if(!t)return;T.delete(id);if(A&&A.cancelTimer)A.cancelTimer(id);if(t.osc)try{t.osc.stop()}catch(e){}drawTimers()}
+function beep(t){try{const ac=new (window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,ac.currentTime);for(let k=0;k<20;k++){g.gain.setValueAtTime(.3,ac.currentTime+k*.6);g.gain.setValueAtTime(0,ac.currentTime+k*.6+.3)}o.start();o.stop(ac.currentTime+12);t.osc=o}catch(e){}if(navigator.vibrate)navigator.vibrate([400,200,400,200,400])}
+function close(force){if(!force&&[...T.values()].some(t=>t.end>Date.now())){
+  const w=document.createElement('div');w.id='kbask';w.innerHTML=`<div class="kbbox"><p>Es läuft noch ein Timer. Kochmodus trotzdem beenden? Der Timer wird dann gestoppt.</p><div class="acts"><button class="btn" id="ckforce">Ja, beenden</button><button class="btn sec" id="kbno">Weiter kochen</button></div></div>`;document.body.appendChild(w);return}
+ for(const id of [...T.keys()])cancelTimer(id);
+ if(A&&A.keepScreenOn)A.keepScreenOn(false);if(C&&C.lock)C.lock.release().catch(()=>{});
+ const w=q('#kbcook');if(w)w.remove();C=null}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ const stop=()=>{e.stopImmediatePropagation();e.preventDefault()};const id=t.id,d=t.dataset;
+ if(id==='kbcook_open'){stop();const b=q('#det [data-shopadd]');if(b)open(b.dataset.shopadd);return}
+ if(!q('#kbcook')&&id!=='ckforce')return;
+ if(id==='ckclose'){stop();close();return}
+ if(id==='ckforce'){stop();q('#kbask').remove();close(true);return}
+ if(id==='cknext'){stop();go(1);return}
+ if(id==='ckprev'){stop();go(-1);return}
+ if(id==='ckdone'){stop();close();toast('Guten Appetit!');return}
+ if(id==='ckings'||id==='ckings2'){stop();C.showIng=!C.showIng;draw();return}
+ if(d.cktimer){stop();startTimer(+d.cktimer,'Schritt '+(C.i+1));return}
+ if(d.ckstop||d.ckcancel){stop();cancelTimer(+(d.ckstop||d.ckcancel));return}
+ if(d.ckplus){stop();const tm=T.get(+d.ckplus);if(tm){tm.end+=60000;if(A&&A.startTimer)A.startTimer(tm.id,Math.round((tm.end-Date.now())/1000),tm.label)}drawTimers();return}
+ if(id==='ckowntimer'){stop();const w=document.createElement('div');w.id='kbask';w.innerHTML=`<div class="kbbox"><p>Wie viele Minuten?</p><div class="ckpre">${[1,3,5,10,15,20,30,45,60].map(m=>`<button class="chip" data-ckmin="${m}">${m}</button>`).join('')}</div><div class="tools"><input id="ckmin" type="number" inputmode="decimal" min="0.5" step="any" placeholder="Minuten"><button class="btn" id="ckminok">Start</button></div><div class="acts"><button class="btn sec" id="kbno">Abbrechen</button></div></div>`;document.body.appendChild(w);return}
+ if(d.ckmin||id==='ckminok'){stop();const m=num(d.ckmin||q('#ckmin').value);if(m>0){q('#kbask').remove();startTimer(Math.round(m*60),'Eigener Timer')}return}
+},true);
+
+const KBx=window.KB||{};const oldBack=KBx.back;
+KBx.back=function(){if(q('#kbask'))return oldBack?oldBack():(q('#kbask').remove(),1);if(q('#kbcook')){if(C&&C.showIng){C.showIng=false;draw()}else close();return 1}return oldBack?oldBack():0};
+KBx.timerDone=function(id){const t=T.get(id);if(t){t.fired=true;t.end=Math.min(t.end,Date.now())}drawTimers()};
+const oldStop=cancelTimer;
+window.KB=KBx;
+/* Knopf in der Rezeptansicht */
+new MutationObserver(()=>{const tools=q('#det .kbtools');if(tools&&!q('#kbcook_open')){const b=document.createElement('button');b.className='btn kbcookbtn';b.id='kbcook_open';b.textContent='👨‍🍳 Kochmodus starten';tools.parentNode.insertBefore(b,tools)}}).observe(q('#det'),{childList:true,subtree:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)drawTimers()});
+})();
+
+</script></body></html>
